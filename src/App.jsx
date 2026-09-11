@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { IntroStatement } from './components/IntroStatement';
@@ -67,6 +68,7 @@ export function App() {
 
   return (
     <div className="portfolio-app-root">
+      <Analytics />
       {/* Global Natural Document Canvas Background Grid Layer (z-index: 0) */}
       <div className="global-grid-environment" aria-hidden="true">
         <div className="grid-lines-layer" />
