@@ -91,6 +91,9 @@ export function App() {
       {/* Global Interactive Custom Cursor */}
       <CustomCursor cursorState={cursorState} />
 
+      {/* Vercel Web Analytics */}
+      <Analytics />
+
       {/* Navigation Header */}
       <Navbar
         theme={theme}
