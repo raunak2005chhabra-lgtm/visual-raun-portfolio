@@ -5,6 +5,7 @@ export const CATEGORIES = [
   { id: 'ALL', label: 'ALL WORK' },
   { id: 'CINEMATICS', label: 'CINEMATICS' },
   { id: 'INSTAGRAM ADS / SHORT-FORM CONTENT', label: 'INSTAGRAM ADS / SHORT-FORM CONTENT' },
+  { id: 'AI VIDEOS', label: 'AI VIDEOS' },
   { id: 'PHOTOGRAPHY', label: 'PHOTOGRAPHY' }
   // { id: 'PODCAST', label: 'PODCAST' } // Temporarily disabled
 ];
@@ -244,6 +245,38 @@ const BASE_PROJECTS = [
     description: "Shot and edited.",
     role: "Director & Lead Editor",
     tags: ["Landscape 16:9", "Commercial Ad", "Social Campaign"]
+  },
+
+  // AI VIDEOS CATEGORY
+  {
+    id: "ai-1",
+    title: "HOSTKARO — LAUNCH FILM",
+    subtitle: "AI Motion Film · Product Launch",
+    category: "AI VIDEOS",
+    year: "2026",
+    aspectRatio: "auto",
+    thumbnail: createPlaceholderSVG("Hostkaro Launch Film", "AI Video Production", "#18160d", "#08080a"),
+    videoUrl: "/videos/projects/ai-videos/ai_01.mp4",
+    localThumbnail: "/videos/projects/ai-videos/ai_01.jpg",
+    localVideo: "/videos/projects/ai-videos/ai_01.mp4",
+    description: "AI-driven brand launch film combining kinetic typography, product UI motion, and dynamic sound design.",
+    role: "AI Video Director & Motion Designer",
+    tags: ["AI Video", "Motion Graphics", "Product Film"]
+  },
+  {
+    id: "ai-2",
+    title: "HOSTKARO — ONE DASHBOARD",
+    subtitle: "AI Product Film · SaaS Showcase",
+    category: "AI VIDEOS",
+    year: "2026",
+    aspectRatio: "auto",
+    thumbnail: createPlaceholderSVG("Hostkaro One Dashboard", "AI Product Film", "#141610", "#08080a"),
+    videoUrl: "/videos/projects/ai-videos/ai_02.mp4",
+    localThumbnail: "/videos/projects/ai-videos/ai_02.jpg",
+    localVideo: "/videos/projects/ai-videos/ai_02.mp4",
+    description: "AI-powered SaaS product showcase highlighting real-time revenue, occupancy, and booking analytics.",
+    role: "AI Video Director & Motion Designer",
+    tags: ["AI Video", "SaaS Promo", "UI Animation"]
   }
 ];
 
@@ -256,6 +289,9 @@ const projectMediaGlobs = import.meta.glob([
 // Category matching helper based on subfolder or filename prefix
 const detectCategoryFromKey = (key) => {
   const lowerKey = key.toLowerCase();
+  if (lowerKey.includes('/ai-videos/') || lowerKey.includes('ai-video') || lowerKey.includes('ai_')) {
+    return "AI VIDEOS";
+  }
   if (lowerKey.includes('/cinematics/') || lowerKey.includes('cinematic')) {
     return "CINEMATICS";
   }
@@ -321,7 +357,8 @@ const getMappedProjects = () => {
     for (let i = 0; i < maxCount; i++) {
       const staticItem = staticItems[i];
       const videoAsset = videos[i];
-      const imageAsset = images[i] || (videoAsset ? images.find(img => img.filename.startsWith(videoAsset.filename.split('.')[0])) : null);
+      const videoBase = videoAsset?.filename.split('.')[0];
+      const imageAsset = (videoBase && images.find(img => img.filename.split('.')[0] === videoBase)) || (!videoBase ? images[i] : null);
 
       if (staticItem) {
         const updatedItem = { ...staticItem };
@@ -344,6 +381,7 @@ const getMappedProjects = () => {
           subtitle: `${catObj.label} · 2026`,
           category: catId,
           year: "2026",
+          aspectRatio: catId === "AI VIDEOS" ? "auto" : undefined,
           thumbnail: placeholderFunc(projectTitle, catObj.label, "#1a1a24", "#090910"),
           videoUrl: videoAsset ? videoAsset.cleanUrl : "",
           localThumbnail: imageAsset ? imageAsset.cleanUrl : "",

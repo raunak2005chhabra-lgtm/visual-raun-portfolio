@@ -1,7 +1,15 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 
 export const ProjectModal = ({ project, onClose, onCursorHover, onCursorLeave }) => {
+  const previewVideoSrc = project?.localVideo || project?.videoUrl || '';
+  const preferredFullSrc = previewVideoSrc.replace('/videos/projects/', '/videos/full-projects/');
+  const [modalVideoSrc, setModalVideoSrc] = useState(preferredFullSrc);
+
+  useEffect(() => {
+    setModalVideoSrc(preferredFullSrc);
+  }, [preferredFullSrc]);
+
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
@@ -39,13 +47,18 @@ export const ProjectModal = ({ project, onClose, onCursorHover, onCursorLeave })
 
         {/* Modal Player Container */}
         <div className="modal-player-container">
-          {(project.localVideo || project.videoUrl) ? (
+          {modalVideoSrc ? (
             <video
-              src={(project.localVideo || project.videoUrl).replace('/videos/projects/', '/videos/full-projects/')}
+              src={modalVideoSrc}
               controls
               playsInline
               className="modal-video-player"
               poster={project.localThumbnail || project.thumbnail}
+              onError={() => {
+                if (previewVideoSrc && modalVideoSrc !== previewVideoSrc) {
+                  setModalVideoSrc(previewVideoSrc);
+                }
+              }}
             />
           ) : (
             <img src={project.localThumbnail || project.thumbnail} alt={project.title} className="modal-fallback-image" />

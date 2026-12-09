@@ -5,6 +5,7 @@ export const ProjectCard = React.memo(({ project, onClick, onCursorHover, onCurs
   const [isVisible, setIsVisible] = useState(false);
   const [parallaxY, setParallaxY] = useState(0);
   const [videoLoaded, setVideoLoaded] = useState(false);
+  const [detectedAspect, setDetectedAspect] = useState(null);
   const cardRef = useRef(null);
   const videoRef = useRef(null);
   const hasRequestedVideoRef = useRef(false);
@@ -16,6 +17,7 @@ export const ProjectCard = React.memo(({ project, onClick, onCursorHover, onCurs
     prevVideoSrcRef.current = videoSrc;
     hasRequestedVideoRef.current = false;
     setVideoLoaded(false);
+    setDetectedAspect(null);
   }
 
   // Controlled IntersectionObservers for true lazy video loading (1000px margin) and playback (0.35 threshold)
@@ -131,21 +133,37 @@ export const ProjectCard = React.memo(({ project, onClick, onCursorHover, onCurs
   const posterSrc = project.localThumbnail || project.thumbnail;
   const isInstagramCategory = project.category === "INSTAGRAM ADS / SHORT-FORM CONTENT" || (project.category && project.category.includes("INSTAGRAM ADS"));
   const isInstagramLandscape = isInstagramCategory && (project.isLandscape || project.aspectRatio === "16/9");
-  const isVertical = isInstagramCategory && !isInstagramLandscape;
+  const isAdaptiveAspect = project.category === "AI VIDEOS" || project.aspectRatio === "auto";
+  const isAdaptiveLandscape = isAdaptiveAspect && (!detectedAspect || detectedAspect.width > detectedAspect.height);
+  const isAdaptiveVertical = isAdaptiveAspect && detectedAspect && detectedAspect.height > detectedAspect.width;
+  const isVertical = (isInstagramCategory && !isInstagramLandscape) || isAdaptiveVertical;
+
+  const frameClass = isAdaptiveAspect
+    ? 'frame-aspect-auto'
+    : (isVertical ? 'frame-aspect-vertical' : 'frame-aspect-landscape');
+
+  const adaptiveFrameStyle = isAdaptiveAspect && detectedAspect
+    ? { aspectRatio: `${detectedAspect.width} / ${detectedAspect.height}` }
+    : undefined;
 
   return (
     <article
       ref={cardRef}
-      className={`uniform-project-card ${isVertical ? 'is-vertical-reel' : ''} ${isInstagramLandscape ? 'is-instagram-landscape-card' : ''} ${isVisible ? 'card-in-view' : ''} ${isHovered ? 'hovered' : ''}`}
+      className={`uniform-project-card ${isVertical ? 'is-vertical-reel' : ''} ${isInstagramLandscape ? 'is-instagram-landscape-card' : ''} ${isAdaptiveLandscape ? 'is-ai-landscape-card' : ''} ${isVisible ? 'card-in-view' : ''} ${isHovered ? 'hovered' : ''}`}
       onClick={() => onClick(project)}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      <div className={`uniform-media-frame ${isVertical ? 'frame-aspect-vertical' : 'frame-aspect-landscape'}`}>
+      <div className={`uniform-media-frame ${frameClass}`} style={adaptiveFrameStyle}>
         {/* Poster Backdrop Image */}
         <img
           src={posterSrc}
           alt={project.title}
+          onLoad={(e) => {
+            if (isAdaptiveAspect && !detectedAspect && !e.currentTarget.src.startsWith('data:') && e.currentTarget.naturalWidth && e.currentTarget.naturalHeight) {
+              setDetectedAspect({ width: e.currentTarget.naturalWidth, height: e.currentTarget.naturalHeight });
+            }
+          }}
           onError={(e) => {
             if (e.target.src !== project.thumbnail) {
               e.target.src = project.thumbnail;
@@ -168,6 +186,11 @@ export const ProjectCard = React.memo(({ project, onClick, onCursorHover, onCurs
             muted
             loop
             playsInline
+            onLoadedMetadata={(e) => {
+              if (isAdaptiveAspect && e.currentTarget.videoWidth && e.currentTarget.videoHeight) {
+                setDetectedAspect({ width: e.currentTarget.videoWidth, height: e.currentTarget.videoHeight });
+              }
+            }}
             className={`uniform-video-preview ${isHovered ? 'video-active' : ''}`}
             style={{
               position: 'absolute',

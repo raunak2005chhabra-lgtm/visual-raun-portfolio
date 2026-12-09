@@ -91,12 +91,13 @@ export const SelectedWork = ({ onCursorHover, onCursorLeave }) => {
 
             const isCinematics = category.id === 'CINEMATICS';
             const isInstagramAds = category.id === 'INSTAGRAM ADS / SHORT-FORM CONTENT';
+            const isAiVideos = category.id === 'AI VIDEOS';
 
             return (
               <div 
                 key={category.id} 
                 id={`cat-section-${category.id.replace(/\s+/g, '-').toLowerCase()}`}
-                className={`category-archive-group ${isCinematics ? 'cinematics-archive-group' : ''}`}
+                className={`category-archive-group ${isCinematics ? 'cinematics-archive-group' : ''} ${isAiVideos ? 'ai-videos-archive-group' : ''}`}
               >
                 {/* Minimal Editorial Category Separator */}
                 <div className="category-editorial-separator">
@@ -110,7 +111,7 @@ export const SelectedWork = ({ onCursorHover, onCursorLeave }) => {
                 </div>
 
                 {/* Uniform Equal-Sized Project Grid */}
-                <div className={`uniform-work-grid ${isCinematics ? 'cinematics-work-grid' : ''} ${isInstagramAds ? 'instagram-ads-work-grid' : ''}`}>
+                <div className={`uniform-work-grid ${isCinematics ? 'cinematics-work-grid' : ''} ${isInstagramAds ? 'instagram-ads-work-grid' : ''} ${isAiVideos ? 'ai-videos-work-grid' : ''}`}>
                   {categoryProjects.map((project) => (
                     <ProjectCard
                       key={project.id}

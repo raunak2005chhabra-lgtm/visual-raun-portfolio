@@ -1288,6 +1288,16 @@ img, video {
   .is-instagram-landscape-card {
     grid-column: span 2;
   }
+
+  .uniform-work-grid.ai-videos-work-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .ai-videos-work-grid .is-ai-landscape-card {
+    grid-column: span 2;
+  }
 }
 
 .uniform-poster-img, .uniform-video-preview {
