@@ -2048,6 +2048,7 @@ img, video {
 }
 
 .resume-editorial-banner {
+  margin-top: 4rem;
   display: flex;
   align-items: center;
   justify-content: space-between;

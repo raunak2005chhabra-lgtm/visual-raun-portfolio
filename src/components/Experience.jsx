@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { EXPERIENCE_ENTRIES } from '../data/experience';
+import { EXPERIENCE_ENTRIES, CONTACT_INFO } from '../data/experience';
+import { Download } from 'lucide-react';
 
 export const Experience = ({ onCursorHover, onCursorLeave }) => {
   const [isHeaderRevealed, setIsHeaderRevealed] = useState(false);
@@ -85,6 +86,24 @@ export const Experience = ({ onCursorHover, onCursorLeave }) => {
               </div>
             </div>
           ))}
+        </div>
+
+        {/* Resume Download Banner */}
+        <div className="resume-editorial-banner">
+          <div>
+            <span className="resume-tag">FULL RESUME</span>
+            <h3 className="resume-title">Download My Resume</h3>
+            <p className="resume-desc">Experience, education, skills, and achievements in one page (PDF).</p>
+          </div>
+          <a
+            href={`/resume/${CONTACT_INFO.resumeFile}`}
+            download="Raunak_Chhabra_Resume.pdf"
+            className="btn-resume-minimal"
+            onMouseEnter={() => onCursorHover('DOWNLOAD')}
+            onMouseLeave={onCursorLeave}
+          >
+            <Download size={18} /> DOWNLOAD PDF
+          </a>
         </div>
       </div>
     </section>

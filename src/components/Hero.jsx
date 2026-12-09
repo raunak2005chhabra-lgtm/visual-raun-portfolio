@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Play } from 'lucide-react';
 
 export const Hero = ({ onCursorHover, onCursorLeave }) => {
   const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });

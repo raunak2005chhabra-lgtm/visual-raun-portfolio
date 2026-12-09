@@ -45,6 +45,9 @@ export const ProjectCard = React.memo(({ project, onClick, onCursorHover, onCurs
       }
     );
 
+    // Track the most recent video element this effect played, so cleanup can pause it
+    let activeVideo = null;
+
     // 2. Playback Observer: controls play/pause based on actual viewport visibility
     const playbackObserver = new IntersectionObserver(
       ([entry]) => {
@@ -55,16 +58,19 @@ export const ProjectCard = React.memo(({ project, onClick, onCursorHover, onCurs
             hasRequestedVideoRef.current = true;
             setVideoLoaded(true);
           }
-          if (videoRef.current && videoRef.current.paused) {
-            const playPromise = videoRef.current.play();
+          const video = videoRef.current;
+          if (video) activeVideo = video;
+          if (video && video.paused) {
+            const playPromise = video.play();
             if (playPromise !== undefined) {
               playPromise.catch(() => {});
             }
           }
         } else {
           setIsVisible(false);
-          if (videoRef.current && !videoRef.current.paused) {
-            videoRef.current.pause();
+          const video = videoRef.current;
+          if (video && !video.paused) {
+            video.pause();
           }
         }
       },
@@ -80,8 +86,8 @@ export const ProjectCard = React.memo(({ project, onClick, onCursorHover, onCurs
     return () => {
       preloadObserver.disconnect();
       playbackObserver.disconnect();
-      if (videoRef.current && !videoRef.current.paused) {
-        videoRef.current.pause();
+      if (activeVideo && !activeVideo.paused) {
+        activeVideo.pause();
       }
     };
   }, [videoSrc, project.id]);

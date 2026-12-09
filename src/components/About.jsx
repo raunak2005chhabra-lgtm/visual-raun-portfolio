@@ -93,7 +93,7 @@ export const About = ({ onCursorHover, onCursorLeave }) => {
               </div>
               <div className="editorial-meta-item">
                 <span className="meta-item-label">TOOLS</span>
-                <span className="meta-item-value">Adobe Premiere Pro / After Effects</span>
+                <span className="meta-item-value">Premiere Pro / After Effects / Photoshop / Lightroom</span>
               </div>
             </div>
           </div>
