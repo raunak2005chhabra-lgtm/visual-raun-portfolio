@@ -250,8 +250,8 @@ const BASE_PROJECTS = [
   // AI VIDEOS CATEGORY
   {
     id: "ai-1",
-    title: "HOSTKARO — LAUNCH FILM",
-    subtitle: "AI Motion Film · Product Launch",
+    title: "",
+    subtitle: "",
     category: "AI VIDEOS",
     year: "2026",
     aspectRatio: "auto",
@@ -265,8 +265,8 @@ const BASE_PROJECTS = [
   },
   {
     id: "ai-2",
-    title: "HOSTKARO — ONE DASHBOARD",
-    subtitle: "AI Product Film · SaaS Showcase",
+    title: "",
+    subtitle: "",
     category: "AI VIDEOS",
     year: "2026",
     aspectRatio: "auto",
@@ -377,8 +377,8 @@ const getMappedProjects = () => {
 
         finalProjects.push({
           id: `${catId.toLowerCase().replace(/[^a-z0-9]/g, '-')}-${i + 1}`,
-          title: projectTitle,
-          subtitle: `${catObj.label} · 2026`,
+          title: catId === "AI VIDEOS" ? "" : projectTitle,
+          subtitle: catId === "AI VIDEOS" ? "" : `${catObj.label} · 2026`,
           category: catId,
           year: "2026",
           aspectRatio: catId === "AI VIDEOS" ? "auto" : undefined,
