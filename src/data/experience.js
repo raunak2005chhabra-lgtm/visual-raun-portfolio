@@ -2,10 +2,19 @@
 
 export const EXPERIENCE_ENTRIES = [
   {
+    id: "exp-ace-stayz",
+    company: "ACE STAYZ",
+    role: "Video Editor / Videographer & Designer Intern",
+    period: "SEP 2026 — PRESENT",
+    description: "Producing engaging video ads, social media content, and static creatives for digital marketing & Meta Ads campaigns. Shooting and editing high-quality property videos and photos showcasing rooms, amenities, and guest experiences, alongside creating personal brand content for @buildwithaditya (34K+ Instagram followers).",
+    highlights: ["Meta Ads", "Property Videos", "Personal Branding"],
+    accentPhrases: ["Meta Ads campaigns", "property videos", "34K+ Instagram followers"]
+  },
+  {
     id: "exp-1",
     company: "MASAALCHI",
     role: "Video Editing / Videography / Brand Content",
-    period: "2026 — PRESENT",
+    period: "2026 — SEP 2026",
     description: "Crafting visual brand content, dynamic product reels, and social-first campaigns focused on consumer engagement and brand story.",
     highlights: ["Brand Campaigns", "Short-Form Growth", "Visual Editing"],
     accentPhrases: []
