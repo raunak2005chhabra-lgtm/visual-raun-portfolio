@@ -1,163 +1,139 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
+import { ArrowUpRight, Copy, FileDown, FileText, Mail } from 'lucide-react';
+import { InstagramIcon, LinkedinIcon, WhatsappIcon } from './BrandIcons';
 import { CONTACT_INFO } from '../data/experience';
-import { Mail, MessageSquare, ArrowUpRight } from 'lucide-react';
+import { Magnetic, ScrambleText, RevealTitle } from './fx';
+import { openEmail, toast } from '../hooks';
 
-const InstagramIcon = ({ size = 22 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
-  </svg>
-);
+const istTime = () =>
+  new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  }).format(new Date());
 
-const LinkedinIcon = ({ size = 22 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
-    <rect x="2" y="9" width="4" height="12"></rect>
-    <circle cx="4" cy="4" r="2"></circle>
-  </svg>
-);
-
-export const Contact = ({ onCursorHover, onCursorLeave }) => {
-  const [isHeaderRevealed, setIsHeaderRevealed] = useState(false);
-  const headerRef = useRef(null);
+export function Contact() {
+  const [time, setTime] = useState(istTime);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsHeaderRevealed(entry.isIntersecting);
-      },
-      { threshold: 0.25 }
-    );
-
-    if (headerRef.current) {
-      observer.observe(headerRef.current);
-    }
-
-    return () => observer.disconnect();
+    const id = setInterval(() => setTime(istTime()), 15000);
+    return () => clearInterval(id);
   }, []);
 
+  const copyEmail = async (e) => {
+    e.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(CONTACT_INFO.email);
+      toast('Email copied to clipboard');
+    } catch {
+      toast(CONTACT_INFO.email);
+    }
+  };
+
+  const channels = [
+    {
+      label: 'Email',
+      icon: Mail,
+      value: CONTACT_INFO.email,
+      href: CONTACT_INFO.gmailComposeUrl,
+      onClick: (e) => {
+        e.preventDefault();
+        openEmail(CONTACT_INFO.gmailComposeUrl, CONTACT_INFO.mailtoUrl);
+      },
+      extra: (
+        <button className="copy-btn" onClick={copyEmail} aria-label="Copy email address" data-cursor="COPY">
+          <Copy size={16} />
+        </button>
+      ),
+    },
+    { label: 'WhatsApp', icon: WhatsappIcon, value: 'Start a chat', href: CONTACT_INFO.whatsappUrl },
+    { label: 'Instagram', icon: InstagramIcon, value: CONTACT_INFO.instagram, href: CONTACT_INFO.instagramUrl },
+    { label: 'LinkedIn', icon: LinkedinIcon, value: CONTACT_INFO.linkedin, href: CONTACT_INFO.linkedinUrl },
+  ];
+
   return (
-    <section id="contact" className="section-padding contact-section">
+    <section className="contact section" id="contact">
       <div className="container">
-        <div className="contact-cinematic-wrapper" ref={headerRef}>
-          <div className={`section-tag cinematic-reveal-text ${isHeaderRevealed ? 'is-revealed' : ''}`}>
-            GET IN TOUCH
+        <h2 className="contact-title">
+          <ScrambleText text="GOT A STORY?" />
+          <RevealTitle as="span" className="contact-title-2">
+            Let’s <em>cut it</em> together.
+          </RevealTitle>
+        </h2>
+
+        <div className="contact-grid">
+          <div className="contact-rec">
+            <Magnetic strength={0.25}>
+              <a
+                href={CONTACT_INFO.gmailComposeUrl}
+                className="rec-button"
+                data-cursor="ACTION!"
+                onClick={(e) => {
+                  e.preventDefault();
+                  openEmail(CONTACT_INFO.gmailComposeUrl, CONTACT_INFO.mailtoUrl);
+                }}
+              >
+                <svg viewBox="0 0 200 200" className="rec-ring" aria-hidden="true">
+                  <defs>
+                    <path id="recCircle" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" />
+                  </defs>
+                  <text>
+                    <textPath href="#recCircle" textLength="486" lengthAdjust="spacing">
+                      PRESS TO START A PROJECT • PRESS TO START A PROJECT •
+                    </textPath>
+                  </text>
+                </svg>
+                <span className="rec-core">
+                  <span className="rec-core-dot" />
+                  REC
+                </span>
+              </a>
+            </Magnetic>
+            <p className="contact-local mono">
+              <span className="status-dot" /> Delhi NCR, IN — {time} IST
+            </p>
           </div>
-          
-          <h2 className={`contact-mega-headline cinematic-reveal-text reveal-stagger ${isHeaderRevealed ? 'is-revealed' : ''}`}>
-            <span className="contact-headline-line">
-              HAVE A{" "}
-              <span className="heading-orange-highlight heading-highlight-sans">
-                PROJECT?
-              </span>
-            </span>
-            <a 
-              href={CONTACT_INFO.gmailComposeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="contact-headline-cta text-accent"
-              onMouseEnter={() => onCursorHover("LET'S TALK →")}
-              onMouseLeave={onCursorLeave}
-              onClick={(e) => {
-                e.preventDefault();
-                const win = window.open(CONTACT_INFO.gmailComposeUrl, '_blank');
-                if (!win) window.location.href = CONTACT_INFO.mailtoUrl;
-              }}
-            >
-              LET'S TALK <span className="arrow-inline">→</span>
-            </a>
-          </h2>
 
-          <p className="contact-editorial-sub">
-            Available for freelance video editing, cinematography, brand reels, and creative direction worldwide.
-          </p>
-
-          {/* Minimal Direct Channels Grid */}
-          <div className="contact-channels-grid">
-            {/* Email */}
-            <a
-              href={CONTACT_INFO.gmailComposeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="contact-channel-item"
-              onMouseEnter={() => onCursorHover('WRITE')}
-              onMouseLeave={onCursorLeave}
-              onClick={(e) => {
-                e.preventDefault();
-                const win = window.open(CONTACT_INFO.gmailComposeUrl, '_blank');
-                if (!win) window.location.href = CONTACT_INFO.mailtoUrl;
-              }}
-            >
-              <div className="channel-icon-wrapper">
-                <Mail size={22} />
-              </div>
-              <div className="channel-meta">
-                <span className="channel-label">EMAIL</span>
-                <span className="channel-value">{CONTACT_INFO.email}</span>
-              </div>
-              <ArrowUpRight size={18} className="channel-arrow" />
-            </a>
-
-            {/* WhatsApp */}
-            <a
-              href={CONTACT_INFO.whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="contact-channel-item"
-              onMouseEnter={() => onCursorHover('CHAT')}
-              onMouseLeave={onCursorLeave}
-            >
-              <div className="channel-icon-wrapper">
-                <MessageSquare size={22} />
-              </div>
-              <div className="channel-meta">
-                <span className="channel-label">WHATSAPP</span>
-                <span className="channel-value">{CONTACT_INFO.whatsappDisplay}</span>
-              </div>
-              <ArrowUpRight size={18} className="channel-arrow" />
-            </a>
-
-            {/* Instagram */}
-            <a
-              href={CONTACT_INFO.instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="contact-channel-item"
-              onMouseEnter={() => onCursorHover('INSTAGRAM')}
-              onMouseLeave={onCursorLeave}
-            >
-              <div className="channel-icon-wrapper">
-                <InstagramIcon size={22} />
-              </div>
-              <div className="channel-meta">
-                <span className="channel-label">INSTAGRAM</span>
-                <span className="channel-value">{CONTACT_INFO.instagram}</span>
-              </div>
-              <ArrowUpRight size={18} className="channel-arrow" />
-            </a>
-
-            {/* LinkedIn */}
-            <a
-              href={CONTACT_INFO.linkedinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="contact-channel-item"
-              onMouseEnter={() => onCursorHover('LINKEDIN')}
-              onMouseLeave={onCursorLeave}
-            >
-              <div className="channel-icon-wrapper">
-                <LinkedinIcon size={22} />
-              </div>
-              <div className="channel-meta">
-                <span className="channel-label">LINKEDIN</span>
-                <span className="channel-value">{CONTACT_INFO.linkedin}</span>
-              </div>
-              <ArrowUpRight size={18} className="channel-arrow" />
-            </a>
-          </div>
+          <ul className="channels">
+            {channels.map((c) => (
+              <li key={c.label}>
+                <a
+                  className="channel"
+                  href={c.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={c.onClick}
+                  data-cursor="OPEN ↗"
+                >
+                  <span className="channel-icon" title={c.label}>
+                    <c.icon size={20} />
+                  </span>
+                  <span className="sr-only">{c.label}: </span>
+                  <span className="channel-value">{c.value}</span>
+                  <ArrowUpRight className="channel-arrow" size={22} />
+                </a>
+                {c.extra}
+              </li>
+            ))}
+            <li>
+              <a
+                className="channel"
+                href={`/resume/${CONTACT_INFO.resumeFile}`}
+                download="Raunak_Chhabra_Resume.pdf"
+                data-cursor="GET PDF"
+              >
+                <span className="channel-icon" title="Resume">
+                  <FileText size={20} />
+                </span>
+                <span className="sr-only">Resume: </span>
+                <span className="channel-value">Download PDF</span>
+                <FileDown className="channel-arrow" size={22} />
+              </a>
+            </li>
+          </ul>
         </div>
       </div>
     </section>
   );
-};
+}

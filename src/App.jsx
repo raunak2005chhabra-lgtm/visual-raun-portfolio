@@ -1,145 +1,97 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Analytics } from '@vercel/analytics/react';
-import { Navbar } from './components/Navbar';
+import { Nav } from './components/Nav';
+import { LUTS } from './data/luts';
 import { Hero } from './components/Hero';
-import { IntroStatement } from './components/IntroStatement';
-import { SelectedWork } from './components/SelectedWork';
+import { Marquee } from './components/Marquee';
+import { Manifesto } from './components/Manifesto';
+import { Work } from './components/Work';
 import { Services } from './components/Services';
-import { About } from './components/About';
 import { Experience } from './components/Experience';
+import { About } from './components/About';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
-import { CustomCursor } from './components/CustomCursor';
-import './styles/main.css';
+import { Cursor, Loader, Toaster } from './components/fx';
+import { toast } from './hooks';
+import './styles/site.css';
+import { startLenis, stopLenis } from './lenis';
+
+// new key so a look saved before VHS became the default doesn't override it
+const LUT_KEY = 'raun_lut_v2';
 
 export function App() {
-  // Theme state with localStorage persistence & system preference check
-  const [theme, setTheme] = useState(() => {
-    const savedTheme = localStorage.getItem('raunak_portfolio_theme');
-    if (savedTheme) return savedTheme;
-    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  const [lut, setLut] = useState(() => {
+    try {
+      const saved = localStorage.getItem(LUT_KEY);
+      if (LUTS.some((l) => l.id === saved)) return saved;
+    } catch {
+      /* storage blocked */
+    }
+    return LUTS[0].id;
   });
 
-  // Custom Cursor state
-  const [cursorState, setCursorState] = useState({ active: false, text: '' });
-
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('raunak_portfolio_theme', theme);
-  }, [theme]);
-
-  const toggleTheme = () => {
-    if (document.startViewTransition) {
-      document.startViewTransition(() => {
-        setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-      });
-    } else {
-      setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    document.documentElement.setAttribute('data-lut', lut);
+    try {
+      localStorage.setItem(LUT_KEY, lut);
+    } catch {
+      /* storage blocked */
     }
-  };
+  }, [lut]);
 
-  const handleCursorHover = (text = 'VIEW') => {
-    setCursorState({ active: true, text });
-  };
+  const cycleLut = useCallback(() => {
+    const next = LUTS[(LUTS.findIndex((l) => l.id === lut) + 1) % LUTS.length];
+    setLut(next.id);
+    toast(`Grade applied: ${next.label}`);
+  }, [lut]);
 
-  const handleCursorLeave = () => {
-    setCursorState({ active: false, text: '' });
-  };
+  // Smooth scrolling for the whole page
+  useEffect(() => {
+    startLenis();
+    return stopLenis;
+  }, []);
 
-  // Sparse Page-Level Orange Grid Intersection Points (Matching 54px Grid Lines)
-  const documentGridDots = [
-    // Outer Left Margin
-    { top: '216px', left: '54px' },
-    { top: '1296px', left: '54px' },
-    { top: '2592px', left: '108px' },
-    { top: '4104px', left: '54px' },
-    { top: '5616px', left: '108px' },
-
-    // Outer Right Margin
-    { top: '324px', right: '54px' },
-    { top: '1620px', right: '108px' },
-    { top: '3024px', right: '54px' },
-    { top: '4536px', right: '108px' },
-    { top: '6048px', right: '54px' },
-
-    // Top Outer Center Margin
-    { top: '54px', left: '50%' }
-  ];
+  // Keyboard shortcut: L cycles the colour grade
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.target.closest && e.target.closest('input, textarea, [contenteditable]')) return;
+      if (e.key === 'l' || e.key === 'L') cycleLut();
+    };
+    const onCycle = () => cycleLut();
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('raun:cycle-lut', onCycle);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('raun:cycle-lut', onCycle);
+    };
+  }, [cycleLut]);
 
   return (
-    <div className="portfolio-app-root">
+    <>
       <Analytics />
-      {/* Global Natural Document Canvas Background Grid Layer (z-index: 0) */}
-      <div className="global-grid-environment" aria-hidden="true">
-        <div className="grid-lines-layer" />
-        <div className="grid-radial-glow-left" />
-        <div className="grid-radial-glow-right" />
-
-        {/* Sparse Glowing Orange Grid Intersections with Rich Radial Halos */}
-        {documentGridDots.map((pos, idx) => (
-          <div
-            key={idx}
-            className="grid-intersection-point"
-            style={pos}
-          />
-        ))}
+      <div className="ambient" aria-hidden="true">
+        <span className="ambient-glow a" />
+        <span className="ambient-glow b" />
       </div>
-
-      {/* Film Grain Texture Overlay */}
-      <div className="film-grain" aria-hidden="true" />
-
-      {/* Global Interactive Custom Cursor */}
-      <CustomCursor cursorState={cursorState} />
-
-      {/* Navigation Header */}
-      <Navbar
-        theme={theme}
-        toggleTheme={toggleTheme}
-        onCursorHover={handleCursorHover}
-        onCursorLeave={handleCursorLeave}
-      />
-
-      {/* Main Content Sections */}
-      <main id="main-content">
-        <Hero
-          onCursorHover={handleCursorHover}
-          onCursorLeave={handleCursorLeave}
-        />
-
-        <IntroStatement />
-
-        <SelectedWork
-          onCursorHover={handleCursorHover}
-          onCursorLeave={handleCursorLeave}
-        />
-
-        <Services
-          onCursorHover={handleCursorHover}
-          onCursorLeave={handleCursorLeave}
-        />
-
-        <About
-          onCursorHover={handleCursorHover}
-          onCursorLeave={handleCursorLeave}
-        />
-
-        <Experience
-          onCursorHover={handleCursorHover}
-          onCursorLeave={handleCursorLeave}
-        />
-
-        <Contact
-          onCursorHover={handleCursorHover}
-          onCursorLeave={handleCursorLeave}
-        />
+      <Loader />
+      <Cursor />
+      <div className="grain" aria-hidden="true" />
+      <div className="vhs-lines" aria-hidden="true" />
+      <Nav lut={lut} onCycleLut={cycleLut} />
+      <main>
+        <Hero />
+        <Marquee />
+        <Manifesto />
+        <Work />
+        <Services />
+        <Experience />
+        <About />
+        <Contact />
       </main>
-
-      {/* Footer */}
-      <Footer
-        onCursorHover={handleCursorHover}
-        onCursorLeave={handleCursorLeave}
-      />
-    </div>
+      <Footer />
+      <Toaster />
+    </>
   );
 }
 

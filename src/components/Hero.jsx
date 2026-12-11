@@ -1,152 +1,127 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { Magnetic, ProximityText, RotatingWord, Timecode } from './fx';
+import { hasFinePointer, useAutoplayVideo } from '../hooks';
 
-export const Hero = ({ onCursorHover, onCursorLeave }) => {
-  const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
-  const [videoLoaded, setVideoLoaded] = useState(false);
-  const videoRef = useRef(null);
+export function Hero() {
+  const frameRef = useRef(null);
+  const afRef = useRef(null);
+  const { containerRef, videoRef, shouldLoad, onReady } = useAutoplayVideo('/videos/hero/hero.mp4', {
+    preloadMargin: '0px',
+    threshold: 0.05,
+  });
 
-  // Clean Looping Typewriter effect for Hero Name "RAUNAK"
-  const fullName = "RAUNAK";
-  const [displayedName, setDisplayedName] = useState("");
-  const [isDeleting, setIsDeleting] = useState(false);
-
+  // Autofocus box that chases the cursor across the viewfinder
   useEffect(() => {
-    let timer;
+    const frame = frameRef.current;
+    const af = afRef.current;
+    if (!frame || !af || !hasFinePointer()) return;
+    let tx = 0.62;
+    let ty = 0.38;
+    let x = tx;
+    let y = ty;
+    let raf;
+    let lockTimer;
 
-    if (!isDeleting && displayedName.length < fullName.length) {
-      // Type next character
-      timer = setTimeout(() => {
-        setDisplayedName(fullName.slice(0, displayedName.length + 1));
-      }, 110);
-    } else if (!isDeleting && displayedName.length === fullName.length) {
-      // Pause at full word before deleting
-      timer = setTimeout(() => {
-        setIsDeleting(true);
-      }, 1300);
-    } else if (isDeleting && displayedName.length > 0) {
-      // Delete previous character
-      timer = setTimeout(() => {
-        setDisplayedName(fullName.slice(0, displayedName.length - 1));
-      }, 90);
-    } else if (isDeleting && displayedName.length === 0) {
-      // Pause at empty before re-typing
-      timer = setTimeout(() => {
-        setIsDeleting(false);
-      }, 400);
-    }
-
-    return () => clearTimeout(timer);
-  }, [displayedName, isDeleting]);
-
-  const handleMouseMove = (e) => {
-    const { clientX, clientY } = e;
-    const { innerWidth, innerHeight } = window;
-    // Subtle, restrained parallax shift (-12px to 12px)
-    const x = (clientX / innerWidth - 0.5) * 24;
-    const y = (clientY / innerHeight - 0.5) * 24;
-    setMouseOffset({ x, y });
-  };
+    // Only show the box while the cursor is over the video
+    const onEnter = () => af.classList.remove('is-hidden');
+    const onLeave = () => {
+      af.classList.add('is-hidden');
+      clearTimeout(lockTimer);
+    };
+    const onMove = (e) => {
+      af.classList.remove('is-hidden');
+      const r = frame.getBoundingClientRect();
+      tx = (e.clientX - r.left) / r.width;
+      ty = (e.clientY - r.top) / r.height;
+      af.classList.remove('is-locked');
+      clearTimeout(lockTimer);
+      lockTimer = setTimeout(() => af.classList.add('is-locked'), 380);
+    };
+    const loop = () => {
+      x += (tx - x) * 0.09;
+      y += (ty - y) * 0.09;
+      af.style.left = `${x * 100}%`;
+      af.style.top = `${y * 100}%`;
+      raf = requestAnimationFrame(loop);
+    };
+    loop();
+    frame.addEventListener('mousemove', onMove);
+    frame.addEventListener('mouseenter', onEnter);
+    frame.addEventListener('mouseleave', onLeave);
+    return () => {
+      frame.removeEventListener('mouseenter', onEnter);
+      frame.removeEventListener('mouseleave', onLeave);
+      cancelAnimationFrame(raf);
+      clearTimeout(lockTimer);
+      frame.removeEventListener('mousemove', onMove);
+    };
+  }, []);
 
   return (
-    <section className="hero-section" onMouseMove={handleMouseMove}>
-      {/* Background Media Canvas Frame */}
-      <div
-        className="hero-media-backdrop"
-        style={{
-          transform: `translate3d(${mouseOffset.x * 0.4}px, ${mouseOffset.y * 0.4}px, 0) scale(1.05)`
-        }}
-      >
-        <div
-          className="hero-cinematic-media-container"
-          onMouseEnter={() => onCursorHover('WATCH REEL')}
-          onMouseLeave={onCursorLeave}
-        >
-          {/* Main Video Reel */}
-          <video
-            ref={videoRef}
-            src="/videos/hero/hero.mp4"
-            poster="/images/hero/hero.svg"
-            autoPlay
-            muted
-            loop
-            playsInline
-            onLoadedData={() => setVideoLoaded(true)}
-            className="hero-video-element"
-          />
+    <section className="hero" id="top" ref={containerRef}>
+      <div className="hero-frame" ref={frameRef}>
+        <video
+          ref={videoRef}
+          className="hero-video graded"
+          src={shouldLoad ? '/videos/hero/hero.mp4' : undefined}
+          poster="/images/hero/hero.svg"
+          autoPlay
+          muted
+          loop
+          playsInline
+          onLoadedData={onReady}
+        />
+        <div className="hero-shade" />
 
-          {/* Static Fallback Image if Video isn't present or loading */}
-          <img
-            src="/images/hero/hero.svg"
-            alt="Raunak Cinematic Reel"
-            className={`hero-image-fallback ${videoLoaded ? 'hidden-fallback' : ''}`}
-          />
-
-          {/* Subtle Media Gradient Fade */}
-          <div className="hero-media-gradient-overlay" />
-        </div>
-      </div>
-
-      <div className="container hero-container">
-        <div className="hero-content">
-          {/* Status Badge */}
-          <div className="hero-badge animate-fade-in">
-            <span className="hero-badge-dot" />
-            <span>AVAILABLE FOR FREELANCE PROJECTS</span>
-          </div>
-
-          {/* Typewriter Hero Headline */}
-          <h1
-            className="hero-title"
-            onMouseEnter={() => onCursorHover('EXPLORE')}
-            onMouseLeave={onCursorLeave}
-          >
-            <span className="hero-typewriter-wrapper">
-              {displayedName}
-              <span className="hero-typewriter-cursor" aria-hidden="true">|</span>
+        {/* Camera viewfinder HUD */}
+        <div className="vf" aria-hidden="true">
+          <span className="vf-corner tl" />
+          <span className="vf-corner tr" />
+          <span className="vf-corner bl" />
+          <span className="vf-corner br" />
+          <div className="vf-top-left mono">
+            <span className="vf-rec">
+              <span className="rec-dot" /> REC
             </span>
-          </h1>
-
-          {/* Roles */}
-          <div className="hero-roles">
-            <span className="role-tag">VIDEO EDITOR</span>
-            <span className="role-slash">/</span>
-            <span className="role-tag">CINEMATOGRAPHER</span>
-            <span className="role-slash">/</span>
-            <span className="role-tag">PHOTOGRAPHER</span>
-            <span className="role-slash">/</span>
-            <span className="role-tag">VISUAL STORYTELLER</span>
+            <Timecode />
           </div>
+          <span className="vf-cross" />
+          <div className="af-box is-hidden" ref={afRef}>
+            <span className="mono">AF-C</span>
+          </div>
+        </div>
 
-          {/* Accent Line */}
-          <div className="hero-orange-line" />
-
-          {/* Supporting Copy */}
-          <p className="hero-description">
-            I create cinematic content, social-first visuals, and visual stories for brands and creators.
-          </p>
-
-          {/* Hero CTAs */}
-          <div className="hero-ctas">
-            <a
-              href="#work"
-              className="btn-primary"
-              onMouseEnter={() => onCursorHover('VIEW WORK')}
-              onMouseLeave={onCursorLeave}
-            >
-              EXPLORE WORK
-              <span className="btn-arrow">→</span>
-            </a>
-            <a
-              href="#contact"
-              className="btn-secondary"
-              onMouseEnter={() => onCursorHover("LET'S TALK →")}
-              onMouseLeave={onCursorLeave}
-            >
-              GET IN TOUCH
-            </a>
+        {/* Sits in the viewfinder like a camera's picture-profile readout */}
+        <div className="hero-content">
+          <h1 className="hero-name" data-cursor="HELLO 👋">
+            <ProximityText text="RAUNAK" />
+            <span className="hero-surname">CHHABRA</span>
+          </h1>
+          <div className="hero-bottom">
+            <div className="hero-line">
+              <p className="hero-line-main">
+                I <RotatingWord words={['edit', 'shoot', 'grade', 'direct', 'animate']} /> stories
+              </p>
+              <p className="hero-line-sub">
+                that make people <strong>stop scrolling.</strong>
+              </p>
+            </div>
+            <div className="hero-ctas">
+              <Magnetic>
+                <a href="#work" className="btn btn-primary" data-cursor="ROLL IT">
+                  Watch the work <ArrowDown size={18} />
+                </a>
+              </Magnetic>
+              <Magnetic>
+                <a href="#contact" className="btn btn-ghost" data-cursor="SAY HI">
+                  Start a project <ArrowUpRight size={18} />
+                </a>
+              </Magnetic>
+            </div>
           </div>
         </div>
       </div>
     </section>
   );
-};
+}

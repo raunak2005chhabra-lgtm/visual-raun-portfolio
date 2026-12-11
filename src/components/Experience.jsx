@@ -1,111 +1,197 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { EXPERIENCE_ENTRIES, CONTACT_INFO } from '../data/experience';
+import React, { useMemo, useRef, useState } from 'react';
 import { Download } from 'lucide-react';
+import { CONTACT_INFO, EXPERIENCE_ENTRIES } from '../data/experience';
+import { Magnetic, Reveal, RevealTitle } from './fx';
 
-export const Experience = ({ onCursorHover, onCursorLeave }) => {
-  const [isHeaderRevealed, setIsHeaderRevealed] = useState(false);
-  const headerRef = useRef(null);
+const RANGE_START = new Date(2023, 0, 1);
+const RANGE_END = new Date(2027, 0, 1);
+const YEARS = [2023, 2024, 2025, 2026];
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsHeaderRevealed(entry.isIntersecting);
-      },
-      { threshold: 0.25 }
-    );
+const toDate = (ym) => {
+  const [y, m] = ym.split('-').map(Number);
+  return new Date(y, m - 1, 1);
+};
+const pct = (d) => ((d - RANGE_START) / (RANGE_END - RANGE_START)) * 100;
+const fromPct = (p) => new Date(RANGE_START.getTime() + (p / 100) * (RANGE_END - RANGE_START));
+const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const stamp = (d) => `${MONTHS[d.getMonth()]} ’${String(d.getFullYear()).slice(2)}`;
+const MONTH_PCT = 100 / 48; // the range is four years
 
-    if (headerRef.current) {
-      observer.observe(headerRef.current);
-    }
+const highlight = (text, phrases = []) => {
+  if (!phrases.length) return text;
+  const pattern = new RegExp(`(${phrases.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
+  return text.split(pattern).map((part, i) =>
+    phrases.some((p) => p.toLowerCase() === part.toLowerCase()) ? (
+      <mark key={i}>{part}</mark>
+    ) : (
+      part
+    )
+  );
+};
 
-    return () => observer.disconnect();
+export function Experience() {
+  const [selected, setSelected] = useState(0);
+  const now = useMemo(() => {
+    const d = new Date();
+    return d > RANGE_END ? RANGE_END : d;
   }, []);
 
-  const renderHighlightedText = (text, phrases = []) => {
-    if (!phrases || phrases.length === 0) return text;
+  const clips = EXPERIENCE_ENTRIES.map((e) => {
+    const start = toDate(e.start);
+    const end = e.end ? toDate(e.end) : now;
+    const left = pct(start);
+    return { ...e, left, width: Math.max(3, pct(end) - left) };
+  });
+  const item = clips[selected];
 
-    const pattern = new RegExp(`(${phrases.map(p => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
-    const parts = text.split(pattern);
+  // The playhead: drag it (or click the ruler) to scrub through time; the role
+  // running at that moment loads into the viewer below.
+  const nowPct = pct(now);
+  const [head, setHead] = useState(nowPct);
+  const laneRef = useRef(null);
+  const atNow = Math.abs(head - nowPct) < MONTH_PCT / 2;
 
-    return parts.map((part, i) => {
-      const isHighlighted = phrases.some(p => p.toLowerCase() === part.toLowerCase());
-      return isHighlighted ? (
-        <span key={i} className="text-accent">
-          {part}
-        </span>
-      ) : (
-        part
-      );
-    });
+  const moveHead = (p) => {
+    const v = Math.min(100, Math.max(0, p));
+    setHead(v);
+    // newest role first when two overlap
+    const hit = clips.findIndex((c) => v >= c.left && v <= c.left + c.width);
+    if (hit !== -1) setSelected(hit);
+  };
+  const pctFromEvent = (e) => {
+    const r = laneRef.current.getBoundingClientRect();
+    return ((e.clientX - r.left) / r.width) * 100;
+  };
+  const onHeadDown = (e) => {
+    e.preventDefault();
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    e.currentTarget.classList.add('is-dragging');
+    moveHead(pctFromEvent(e));
+  };
+  const onHeadMove = (e) => {
+    if (e.currentTarget.classList.contains('is-dragging')) moveHead(pctFromEvent(e));
+  };
+  const onHeadUp = (e) => e.currentTarget.classList.remove('is-dragging');
+  const onHeadKey = (e) => {
+    const step = { ArrowLeft: -MONTH_PCT, ArrowRight: MONTH_PCT, ArrowDown: -MONTH_PCT, ArrowUp: MONTH_PCT }[e.key];
+    if (step) {
+      e.preventDefault();
+      moveHead(head + step);
+    } else if (e.key === 'Home' || e.key === 'End') {
+      e.preventDefault();
+      moveHead(e.key === 'Home' ? 0 : nowPct);
+    }
   };
 
   return (
-    <section id="experience" className="section-padding experience-section">
+    <section className="experience section" id="experience">
       <div className="container">
-        <div ref={headerRef}>
-          <div className={`section-tag cinematic-reveal-text ${isHeaderRevealed ? 'is-revealed' : ''}`}>
-            CREDIBILITY
-          </div>
-          <h2 className={`section-title cinematic-reveal-text reveal-stagger ${isHeaderRevealed ? 'is-revealed' : ''}`}>
-            <span className="heading-orange-highlight">
-              EXPERIENCE
-            </span>
-          </h2>
-        </div>
-        <p className="section-subtitle">
-          Selected brand partnerships, creative leadership, and ongoing editing roles.
-        </p>
+        <header className="sec-head">
+          <RevealTitle className="sec-title">
+            Where I’ve <em>worked</em>
+          </RevealTitle>
+          <Reveal as="p" className="sec-blurb" delay={160}>
+            Every role is a clip on the timeline. Drag the playhead or click a clip to load it into the viewer.
+          </Reveal>
+        </header>
 
-        {/* Borderless Editorial Experience List */}
-        <div className="experience-editorial-list">
-          {EXPERIENCE_ENTRIES.map((item) => (
-            <div 
-              key={item.id}
-              className="exp-editorial-row"
-              onMouseEnter={() => onCursorHover('VIEW')}
-              onMouseLeave={onCursorLeave}
-            >
-              <div className="exp-left-col">
-                <h3 className="exp-company-name">{item.company}</h3>
-                <span className="exp-role-title">{item.role}</span>
-              </div>
-
-              <div className="exp-center-col">
-                <p className="exp-desc-text">{renderHighlightedText(item.description, item.accentPhrases)}</p>
-                <div className="exp-pills-row">
-                  {item.highlights.map((tag, idx) => (
-                    <span key={idx} className="exp-tag-pill">
-                      #{tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="exp-right-col">
-                <span className="exp-date-period">{item.period}</span>
-              </div>
+        <Reveal className="xp-timeline">
+          <div className="xp-ruler">
+            <span className="xp-label-col" />
+            <div className="xp-years" onPointerDown={(e) => moveHead(pctFromEvent(e))} data-cursor="SCRUB">
+              {YEARS.map((y) => (
+                <span key={y} className="mono" style={{ left: `${pct(new Date(y, 0, 1))}%` }}>
+                  {y}
+                </span>
+              ))}
             </div>
+          </div>
+
+          {clips.map((c, i) => (
+            <button
+              key={c.id}
+              className={`xp-track ${selected === i ? 'is-selected' : ''}`}
+              onClick={() => {
+                setSelected(i);
+                setHead(c.left + c.width / 2);
+              }}
+              onMouseEnter={() => setSelected(i)}
+              data-cursor="LOAD CLIP"
+            >
+              <span className="xp-label-col">
+                <span className="mono xp-v">V{clips.length - i}</span>
+                <span className="xp-company">{c.shortName || c.company}</span>
+              </span>
+              <span className="xp-lane">
+                <span className="xp-clip" style={{ left: `${c.left}%`, width: `${c.width}%` }}>
+                  <span className="xp-clip-wave" />
+                </span>
+              </span>
+            </button>
           ))}
+
+          <div className="xp-now" ref={laneRef} style={{ '--now': `${head}%` }}>
+            <div
+              className="xp-head"
+              role="slider"
+              tabIndex={0}
+              aria-label="Timeline playhead"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(head)}
+              aria-valuetext={atNow ? 'Now' : stamp(fromPct(head))}
+              onPointerDown={onHeadDown}
+              onPointerMove={onHeadMove}
+              onPointerUp={onHeadUp}
+              onPointerCancel={onHeadUp}
+              onDoubleClick={() => moveHead(nowPct)}
+              onKeyDown={onHeadKey}
+              data-cursor="DRAG"
+            >
+              <span className="xp-head-label mono">{atNow ? 'NOW' : stamp(fromPct(head))}</span>
+            </div>
+            {!atNow && (
+              <button type="button" className="xp-head-reset mono" onClick={() => moveHead(nowPct)}>
+                ↺ Back to now
+              </button>
+            )}
+          </div>
+        </Reveal>
+
+        <div className="xp-viewer" key={item.id}>
+          <div className="xp-viewer-top mono">
+            <span>
+              <span className="rec-dot" /> {item.period}
+            </span>
+          </div>
+          <h3 className="xp-company-big">{item.company}</h3>
+          <p className="xp-role">{item.role}</p>
+          <p className="xp-desc">{highlight(item.description, item.accentPhrases)}</p>
+          <div className="xp-tags">
+            {item.highlights.map((h) => (
+              <span key={h} className="chip">
+                #{h}
+              </span>
+            ))}
+          </div>
         </div>
 
-        {/* Resume Download Banner */}
-        <div className="resume-editorial-banner">
+        <Reveal className="resume-strip">
           <div>
-            <span className="resume-tag">FULL RESUME</span>
-            <h3 className="resume-title">Download My Resume</h3>
-            <p className="resume-desc">Experience, education, skills, and achievements in one page (PDF).</p>
+            <p className="resume-strip-title">Experience, education, skills & awards — one page.</p>
           </div>
-          <a
-            href={`/resume/${CONTACT_INFO.resumeFile}`}
-            download="Raunak_Chhabra_Resume.pdf"
-            className="btn-resume-minimal"
-            onMouseEnter={() => onCursorHover('DOWNLOAD')}
-            onMouseLeave={onCursorLeave}
-          >
-            <Download size={18} /> DOWNLOAD PDF
-          </a>
-        </div>
+          <Magnetic>
+            <a
+              className="btn btn-primary"
+              href={`/resume/${CONTACT_INFO.resumeFile}`}
+              download="Raunak_Chhabra_Resume.pdf"
+              data-cursor="GET PDF"
+            >
+              Download resume <Download size={18} />
+            </a>
+          </Magnetic>
+        </Reveal>
       </div>
     </section>
   );
-};
+}

@@ -3,6 +3,8 @@
 export const EXPERIENCE_ENTRIES = [
   {
     id: "exp-ace-stayz",
+    start: "2026-09",
+    end: null,
     company: "ACE STAYZ",
     role: "Video Editor, Videographer & Designer Intern",
     period: "SEP 2026 — PRESENT",
@@ -12,6 +14,8 @@ export const EXPERIENCE_ENTRIES = [
   },
   {
     id: "exp-apsyra",
+    start: "2026-04",
+    end: null,
     company: "APSYRA",
     role: "Freelance Video Editor",
     period: "APR 2026 — PRESENT",
@@ -21,6 +25,8 @@ export const EXPERIENCE_ENTRIES = [
   },
   {
     id: "exp-1",
+    start: "2026-01",
+    end: "2026-09",
     company: "MASAALCHI",
     role: "Videographer & Video Editor Intern",
     period: "JAN 2026 — SEP 2026",
@@ -30,7 +36,10 @@ export const EXPERIENCE_ENTRIES = [
   },
   {
     id: "exp-2",
+    start: "2023-07",
+    end: null,
     company: "PHOTOGRAPHY & MEDIA CLUB, AKGEC",
+    shortName: "MEDIA CLUB · AKGEC",
     role: "Head / Videographer & Photographer",
     period: "JUL 2023 — PRESENT",
     description: "Directing, shooting, and editing photos, promos, and short films for major campus events and digital campaigns. Leading a team of 40+ members and conducted a hands-on video editing workshop for 100+ students.",
