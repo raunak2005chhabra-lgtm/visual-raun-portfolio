@@ -8,8 +8,6 @@ import { hasFinePointer, prefersReducedMotion, useInView } from '../hooks';
 export function Cursor() {
   const dotRef = useRef(null);
   const ringRef = useRef(null);
-  const labelRef = useRef(null);
-  const orbitRef = useRef(null);
 
   useEffect(() => {
     if (!hasFinePointer()) return;
@@ -18,8 +16,6 @@ export function Cursor() {
 
     const dot = dotRef.current;
     const ring = ringRef.current;
-    const label = labelRef.current;
-    const orbit = orbitRef.current;
     let mx = window.innerWidth / 2;
     let my = window.innerHeight / 2;
     let rx = mx;
@@ -38,17 +34,8 @@ export function Cursor() {
       const target = e.target.closest ? e.target.closest('[data-cursor]') : null;
       const text = target ? target.getAttribute('data-cursor') : '';
       const interactive = e.target.closest ? e.target.closest('a, button, [role="button"]') : null;
-      // the label runs round the edge of the circle; the centre keeps one glyph
-      if (text && orbit) {
-        const word = text.replace(/[▶◀↗↑⟷👋]/gu, '').trim() || text;
-        let orbitText = '';
-        while (orbitText.length < 24) orbitText += `${word} · `;
-        orbit.textContent = orbitText;
-      }
-      label.textContent = /▶/.test(text) ? '▶' : '';
-      ring.classList.toggle('is-play', /▶/.test(text));
-      ring.classList.toggle('is-label', Boolean(text));
-      ring.classList.toggle('is-link', !text && Boolean(interactive));
+      // no special hover badge: anything clickable or labelled just gets the bigger inverting circle
+      ring.classList.toggle('is-link', Boolean(text) || Boolean(interactive));
     };
 
     const onDown = () => ring.classList.add('is-press');
@@ -86,17 +73,7 @@ export function Cursor() {
   return (
     <>
       <div className="cursor-dot is-hidden" ref={dotRef} aria-hidden="true" />
-      <div className="cursor-ring is-hidden" ref={ringRef} aria-hidden="true">
-        <svg className="cursor-orbit" viewBox="0 0 100 100">
-          <defs>
-            <path id="cursorOrbitPath" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
-          </defs>
-          <text>
-            <textPath href="#cursorOrbitPath" textLength="236" lengthAdjust="spacing" ref={orbitRef} />
-          </text>
-        </svg>
-        <span ref={labelRef} />
-      </div>
+      <div className="cursor-ring is-hidden" ref={ringRef} aria-hidden="true" />
     </>
   );
 }

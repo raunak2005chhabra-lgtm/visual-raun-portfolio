@@ -118,6 +118,8 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  /* clip, not hidden: hidden turns body into a scroll box on iOS Safari and the pinned tape scene stops sticking */
+  overflow-x: clip;
 }
 img,
 video {
@@ -472,64 +474,6 @@ code {
 }
 .cursor-ring.is-press {
   scale: 0.75;
-}
-/* labelled cursor: the dot opens into a glass circle, the label spinning round its edge */
-.cursor-orbit {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  overflow: visible;
-  transition: opacity 0.25s ease;
-  animation: spin 9s linear infinite;
-}
-.cursor-orbit text {
-  fill: var(--paper);
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.cursor-ring.is-label {
-  mix-blend-mode: normal;
-  width: 96px;
-  height: 96px;
-  background: rgba(12, 12, 14, 0.32);
-  box-shadow: inset 0 0 0 1px rgba(243, 240, 232, 0.28);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-}
-.cursor-ring.is-label .cursor-orbit {
-  opacity: 1;
-}
-/* the centre: a play arrow over videos, a small pink dot everywhere else */
-.cursor-ring.is-label span {
-  opacity: 1;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 10px var(--accent);
-}
-.cursor-ring.is-label.is-play span {
-  width: auto;
-  height: auto;
-  background: none;
-  box-shadow: none;
-  color: var(--paper);
-  font-family: var(--font-body);
-  font-size: 1.15rem;
-  line-height: 1;
-  transform: translateX(2px);
-}
-.cursor-ring.is-label.is-press {
-  scale: 0.9;
-}
-@media (prefers-reduced-motion: reduce) {
-  .cursor-orbit {
-    animation: none;
-  }
 }
 .cursor-dot.is-hidden,
 .cursor-ring.is-hidden {
@@ -1354,7 +1298,7 @@ code {
   padding: clamp(8px, 1vw, 14px);
   border-radius: 14px;
   border: 1px solid var(--line);
-  background: repeating-linear-gradient(90deg, rgba(243, 240, 232, 0.05) 0 1px, transparent 1px 48px), var(--ink-2);
+  background: var(--ink-2);
   container-type: inline-size;
 }
 .mf-clips {
@@ -1718,6 +1662,12 @@ code {
   /* the lower part of the pinned stage is empty once the deck sits at the top,
      so let the next section slide up under it instead of leaving a blank screen */
   margin-bottom: -26vh;
+}
+/* below 900px the stats fill the whole pinned screen, so the next section must not slide up under them */
+@media (max-width: 899px) {
+  .tape-scene {
+    margin-bottom: 0;
+  }
 }
 .tape-scene + .section {
   padding-top: clamp(40px, 5vw, 80px);
