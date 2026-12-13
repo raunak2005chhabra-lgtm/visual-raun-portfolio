@@ -38,8 +38,24 @@ export function Cursor() {
       ring.classList.toggle('is-link', Boolean(text) || Boolean(interactive));
     };
 
-    const onDown = () => ring.classList.add('is-press');
-    const onUp = () => ring.classList.remove('is-press');
+    // taps and clicks carry the true pointer spot: snap there, so a double-tap after
+    // switching tabs (no mousemove in between) can't leave the circle somewhere stale
+    const snap = (e) => {
+      if (typeof e.clientX !== 'number') return;
+      onMove(e);
+      rx = mx;
+      ry = my;
+    };
+    const onDown = (e) => {
+      snap(e);
+      ring.classList.add('is-press');
+    };
+    const onUp = (e) => {
+      snap(e);
+      ring.classList.remove('is-press');
+    };
+    // coming back to the tab: hide until the pointer reports where it really is
+    const onBlur = () => onLeave();
     const onLeave = () => {
       ring.classList.add('is-hidden');
       dot.classList.add('is-hidden');
@@ -53,19 +69,27 @@ export function Cursor() {
     };
     loop();
 
-    window.addEventListener('mousemove', onMove, { passive: true });
+    window.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('mouseover', onOver);
-    window.addEventListener('mousedown', onDown);
-    window.addEventListener('mouseup', onUp);
+    document.addEventListener('mouseover', snap);
+    window.addEventListener('pointerdown', onDown, true);
+    window.addEventListener('pointerup', onUp, true);
+    window.addEventListener('click', snap, true);
+    window.addEventListener('dblclick', snap, true);
+    window.addEventListener('blur', onBlur);
     document.documentElement.addEventListener('mouseleave', onLeave);
 
     return () => {
       cancelAnimationFrame(raf);
       root.classList.remove('has-cursor');
-      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('pointermove', onMove);
       document.removeEventListener('mouseover', onOver);
-      window.removeEventListener('mousedown', onDown);
-      window.removeEventListener('mouseup', onUp);
+      document.removeEventListener('mouseover', snap);
+      window.removeEventListener('pointerdown', onDown, true);
+      window.removeEventListener('pointerup', onUp, true);
+      window.removeEventListener('click', snap, true);
+      window.removeEventListener('dblclick', snap, true);
+      window.removeEventListener('blur', onBlur);
       document.documentElement.removeEventListener('mouseleave', onLeave);
     };
   }, []);
