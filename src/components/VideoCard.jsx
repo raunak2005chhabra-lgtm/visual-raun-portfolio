@@ -1,5 +1,4 @@
 import React, { useRef, useState } from 'react';
-import { Play } from 'lucide-react';
 import { hasFinePointer, useAutoplayVideo } from '../hooks';
 
 /**
@@ -103,15 +102,6 @@ export const VideoCard = React.memo(function VideoCard({ project, variant, onOpe
           <div className="vcard-hud mono">
             <span className="vcard-live">
               <span className="rec-dot" /> {inView ? 'PLAYING' : 'CUED'}
-            </span>
-          </div>
-          <div className="vcard-hover">
-            <span className="vcard-play">
-              <Play size={16} fill="currentColor" />
-            </span>
-            <span className="vcard-hover-text">
-              <strong>{project.title || project.role}</strong>
-              <span className="mono">Watch with sound</span>
             </span>
           </div>
           <div className="vcard-progress">

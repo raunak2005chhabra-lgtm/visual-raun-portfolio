@@ -73,7 +73,7 @@ export function Nav({ lut, onCycleLut }) {
         <a href="#top" className="nav-logo" data-cursor="TOP ↑" onClick={() => setMenuOpen(false)}>
           <span className="rec-dot" />
           <span>
-            RAUN<span className="nav-logo-dim">.CUT</span>
+            VISUAL<span className="nav-logo-dim">RAUN</span>
           </span>
         </a>
 

@@ -22,7 +22,11 @@ export function Cursor() {
     let ry = my;
     let raf;
 
+    // only trust real mouse/trackpad pointer events: synthetic or re-dispatched events
+    // (clicks, focus changes, re-renders) can carry a stale spot and made the circle jump
+    const real = (e) => e.isTrusted && (!e.pointerType || e.pointerType === 'mouse');
     const onMove = (e) => {
+      if (!real(e)) return;
       mx = e.clientX;
       my = e.clientY;
       dot.style.transform = `translate3d(${mx}px, ${my}px, 0) translate(-50%, -50%)`;
@@ -41,7 +45,7 @@ export function Cursor() {
     // taps and clicks carry the true pointer spot: snap there, so a double-tap after
     // switching tabs (no mousemove in between) can't leave the circle somewhere stale
     const snap = (e) => {
-      if (typeof e.clientX !== 'number') return;
+      if (!real(e) || typeof e.clientX !== 'number') return;
       onMove(e);
       rx = mx;
       ry = my;
@@ -71,11 +75,8 @@ export function Cursor() {
 
     window.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('mouseover', onOver);
-    document.addEventListener('mouseover', snap);
     window.addEventListener('pointerdown', onDown, true);
     window.addEventListener('pointerup', onUp, true);
-    window.addEventListener('click', snap, true);
-    window.addEventListener('dblclick', snap, true);
     window.addEventListener('blur', onBlur);
     document.documentElement.addEventListener('mouseleave', onLeave);
 
@@ -84,11 +85,8 @@ export function Cursor() {
       root.classList.remove('has-cursor');
       window.removeEventListener('pointermove', onMove);
       document.removeEventListener('mouseover', onOver);
-      document.removeEventListener('mouseover', snap);
       window.removeEventListener('pointerdown', onDown, true);
       window.removeEventListener('pointerup', onUp, true);
-      window.removeEventListener('click', snap, true);
-      window.removeEventListener('dblclick', snap, true);
       window.removeEventListener('blur', onBlur);
       document.documentElement.removeEventListener('mouseleave', onLeave);
     };
