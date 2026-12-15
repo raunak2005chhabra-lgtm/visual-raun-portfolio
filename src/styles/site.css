@@ -456,8 +456,7 @@ code {
   mix-blend-mode: difference;
   display: grid;
   place-items: center;
-  transition: width 0.3s var(--ease), height 0.3s var(--ease), border-radius 0.3s var(--ease), opacity 0.3s ease,
-    scale 0.2s var(--ease);
+  transition: width 0.3s var(--ease), height 0.3s var(--ease), border-radius 0.3s var(--ease), opacity 0.3s ease;
 }
 .cursor-ring span {
   font-family: var(--font-mono);
@@ -471,9 +470,6 @@ code {
 .cursor-ring.is-link {
   width: 48px;
   height: 48px;
-}
-.cursor-ring.is-press {
-  scale: 0.75;
 }
 .cursor-dot.is-hidden,
 .cursor-ring.is-hidden {

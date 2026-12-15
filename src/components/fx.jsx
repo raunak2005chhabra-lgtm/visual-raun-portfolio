@@ -21,6 +21,7 @@ export function Cursor() {
     let rx = mx;
     let ry = my;
     let raf;
+    let press = 1;
 
     // only trust real mouse/trackpad pointer events: synthetic or re-dispatched events
     // (clicks, focus changes, re-renders) can carry a stale spot and made the circle jump
@@ -68,7 +69,10 @@ export function Cursor() {
     const loop = () => {
       rx += (mx - rx) * 0.32;
       ry += (my - ry) * 0.32;
-      ring.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -50%)`;
+      // the press shrink goes after the move, so it scales the circle's size only, never its position
+      const k = ring.classList.contains('is-press') ? 0.75 : 1;
+      press += (k - press) * 0.35;
+      ring.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -50%) scale(${press.toFixed(3)})`;
       raf = requestAnimationFrame(loop);
     };
     loop();
