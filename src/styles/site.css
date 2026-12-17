@@ -1659,6 +1659,32 @@ code {
      so let the next section slide up under it instead of leaving a blank screen */
   margin-bottom: -26vh;
 }
+/* wide screens: the deck sits halfway down the left side, centred in the space under the nav */
+@media (min-width: 900px) {
+  /* the stage is only as tall as the deck and film need (never taller than the screen),
+     pinned in the middle, and the scroll it takes is scaled to that height, so on tall or
+     zoomed-out screens there are no big empty bands above and below it */
+  .tape-scene {
+    --tape-h: min(100svh, 56vw);
+    height: calc(var(--tape-h) * 2.5);
+    /* full-screen stage: the next section tucks up under its empty lower part, as before;
+       a shorter stage has no empty part, so the overlap fades out to nothing */
+    margin-bottom: min(0px, calc(100svh - var(--tape-h) * 1.26));
+    /* the deck is centred in the stage, so its top half is empty: tuck that under the end
+       of the section above so the deck follows the timeline closely */
+    margin-top: min(0px, calc(230px - var(--tape-h) / 2));
+    pointer-events: none;
+  }
+  .tape-scene .tape-rig .deck {
+    pointer-events: auto;
+  }
+  .tape-scene .tape-stage {
+    top: max(0px, calc((100svh - var(--tape-h)) / 2));
+    height: var(--tape-h);
+    align-content: center;
+    padding-bottom: clamp(16px, 5vh, 56px);
+  }
+}
 /* below 900px the stats fill the whole pinned screen, so the next section must not slide up under them */
 @media (max-width: 899px) {
   .tape-scene {
@@ -1700,6 +1726,7 @@ code {
 /* Film strip: drawn as layered strokes on one path */
 .film {
   position: absolute;
+  pointer-events: none;
   inset: 0;
   width: 100%;
   height: 100%;

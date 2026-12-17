@@ -218,10 +218,14 @@ export function TapeScene({ stats }) {
       const el = sceneRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      const range = rect.height - window.innerHeight;
+      // the stage may be shorter than the screen and pinned part-way down it
+      const stage = stageRef.current;
+      const stageH = stage ? stage.offsetHeight : window.innerHeight;
+      const pinTop = stage ? parseFloat(getComputedStyle(stage).top) || 0 : 0;
+      const range = rect.height - stageH;
       // start rolling while the deck is still coming up the screen, not only once pinned
-      const lead = window.innerHeight * 0.55;
-      s.target = range > 0 ? clamp01((lead - rect.top) / (range + lead)) : 0;
+      const lead = stageH * 0.55;
+      s.target = range > 0 ? clamp01((pinTop + lead - rect.top) / (range + lead)) : 0;
     };
 
     const setMeter = (el, level) => {
