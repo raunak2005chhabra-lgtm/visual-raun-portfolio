@@ -3652,3 +3652,106 @@ code {
     display: none;
   }
 }
+
+/* ==========================================================================
+   The promise in the opener's type: giant condensed caps on two lines, dim words
+   that brighten as you scroll, and STAY filled with live footage
+   ========================================================================== */
+.mf-track-lane {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.mf-clips {
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 0.2em;
+  font-size: 6.5cqw; /* the whole line fits the width in one row */
+}
+.mf-break {
+  flex-basis: 100%;
+  height: 0;
+}
+.mf-clip {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-variation-settings: 'wdth' 75;
+  font-size: 1em;
+  line-height: 0.9;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: rgba(243, 240, 232, 0.92); /* always white, not tied to scroll */
+}
+.mf-clip.is-lit {
+  background: none;
+  color: rgba(243, 240, 232, 0.92);
+}
+.mf-clip.is-accent,
+.mf-clip.is-accent.is-lit {
+  background: none;
+  color: inherit;
+}
+.mf-clip.is-dragging {
+  box-shadow: none;
+  color: var(--accent);
+}
+.mf-track-ph {
+  display: none;
+}
+/* second line: STAY WITH YOU. starts at the left, not spread across */
+.mf-clip:last-child::after {
+  content: '.';
+}
+/* the footage-filled word */
+.mf-wf {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+}
+.mf-wf-film {
+  position: absolute;
+  inset: 3px;
+  overflow: hidden;
+}
+.mf-wf-film canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: var(--lut) brightness(1.2); /* same grade as the opener's footage */
+}
+/* grey floor (as in the opener) so the letters never go black on dark footage */
+.mf-wf::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  z-index: 1;
+  background: #3b3a41;
+  mix-blend-mode: lighten;
+  pointer-events: none;
+}
+.mf-wf-ink {
+  z-index: 2;
+  position: relative;
+  display: block;
+  padding: 0 0.04em;
+  background: var(--ink);
+  color: #fff;
+  mix-blend-mode: darken;
+}
+@media (max-width: 760px) {
+  .mf-clips {
+    font-size: 6.4cqw;
+    gap: 0 0.18em;
+  }
+  .mf-clip {
+    font-size: 1em;
+    padding: 0;
+  }
+}

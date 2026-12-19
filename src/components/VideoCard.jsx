@@ -99,11 +99,6 @@ export const VideoCard = React.memo(function VideoCard({ project, variant, onOpe
             />
           )}
           <div className="vcard-glare" />
-          <div className="vcard-hud mono">
-            <span className="vcard-live">
-              <span className="rec-dot" /> {inView ? 'PLAYING' : 'CUED'}
-            </span>
-          </div>
           <div className="vcard-progress">
             <span ref={progressRef} />
           </div>

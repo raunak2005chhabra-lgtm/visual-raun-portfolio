@@ -15,6 +15,7 @@ const TOOLS = [
   { label: 'Antigravity', x: 69, y: 56, r: 4 },
   { label: 'Cinematography', x: 2, y: 78, r: -4 },
   { label: 'Motion Graphics', x: 38, y: 77, r: 3 },
+  { label: 'Codex', x: 72, y: 75, r: -5 },
 ];
 
 /* Drag the handle to flip between flat LOG footage and the graded look. */

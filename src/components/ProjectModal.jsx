@@ -79,15 +79,6 @@ export function ProjectModal({ list, index, onClose, onNavigate }) {
             {project.title && project.role && <p className="modal-role mono">{project.role}</p>}
           </div>
           <p className="modal-desc">{project.description}</p>
-          {project.tags && (
-            <div className="modal-tags">
-              {project.tags.map((t) => (
-                <span key={t} className="chip">
-                  {t}
-                </span>
-              ))}
-            </div>
-          )}
         </div>
       </div>
     </div>

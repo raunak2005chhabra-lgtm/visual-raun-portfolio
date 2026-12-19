@@ -1,4 +1,4 @@
-import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { TapeScene } from './TapeDeck';
 import { useAutoplayVideo, useScrollProgress } from '../hooks';
 
@@ -76,6 +76,63 @@ function BeatViz({ kind }) {
       <span className="mf-grade-bar">
         <i />
       </span>
+    </span>
+  );
+}
+
+// one word that shows the opener's own footage: the same frame, at the same scale and
+// horizontal position, painted each frame from the opener's video (no second download)
+function FilmWord({ word }) {
+  const boxRef = useRef(null);
+  const canvasRef = useRef(null);
+  useEffect(() => {
+    const box = boxRef.current;
+    const canvas = canvasRef.current;
+    if (!box || !canvas) return;
+    const ctx = canvas.getContext('2d');
+    let raf = 0;
+    let visible = false;
+    const draw = () => {
+      raf = 0;
+      if (!visible) return;
+      const ov = document.querySelector('.mf-type video');
+      if (ov && ov.readyState >= 2 && ov.videoWidth) {
+        const cr = canvas.getBoundingClientRect();
+        const or = ov.getBoundingClientRect();
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const w = Math.round(cr.width * dpr);
+        const h = Math.round(cr.height * dpr);
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+        // where the opener draws its footage (object-fit: cover)
+        const scale = Math.max(or.width / ov.videoWidth, or.height / ov.videoHeight);
+        const ox = or.left + (or.width - ov.videoWidth * scale) / 2;
+        const sw = cr.width / scale;
+        const sh = cr.height / scale;
+        const sx = Math.min(Math.max(0, (cr.left - ox) / scale), ov.videoWidth - sw);
+        const sy = Math.max(0, (ov.videoHeight - sh) / 2);
+        ctx.drawImage(ov, sx, sy, sw, Math.min(sh, ov.videoHeight), 0, 0, w, h);
+      }
+      raf = requestAnimationFrame(draw);
+    };
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !raf) raf = requestAnimationFrame(draw);
+    });
+    io.observe(box);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+  return (
+    <span className="mf-wf" ref={boxRef}>
+      <span className="mf-wf-film">
+        <canvas ref={canvasRef} />
+      </span>
+      <span className="mf-wf-ink">{word}</span>
     </span>
   );
 }
@@ -289,9 +346,11 @@ export function Manifesto() {
                 onPointerCancel={onClipUp}
               >
                 {order.map((i) => (
-                  <span key={CLIPS[i]} data-i={i} className={`mf-clip ${ACCENT_WORDS.has(CLIPS[i]) ? 'is-accent' : ''}`}>
-                    {CLIPS[i]}
-                  </span>
+                  <React.Fragment key={CLIPS[i]}>
+                    <span data-i={i} className={`mf-clip ${ACCENT_WORDS.has(CLIPS[i]) ? 'is-accent' : ''}`}>
+                      {ACCENT_WORDS.has(CLIPS[i]) ? <FilmWord word={CLIPS[i]} /> : CLIPS[i]}
+                    </span>
+                  </React.Fragment>
                 ))}
               </div>
               <span className="mf-track-ph" />

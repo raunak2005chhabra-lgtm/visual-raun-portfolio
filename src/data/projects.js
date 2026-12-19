@@ -226,7 +226,7 @@ const BASE_PROJECTS = [
     videoUrl: "/videos/projects/instagram-ads/instagram_11.mp4",
     localThumbnail: "/videos/projects/instagram-ads/instagram_11.jpg",
     localVideo: "/videos/projects/instagram-ads/instagram_11.mp4",
-    description: "Personal brand content for @buildwithaditya.",
+    description: "Personal brand content for @buildwithaditya.x",
     role: "Editor",
     tags: ["Landscape 16:9", "Personal Branding", "Talking Head"]
   },
@@ -290,7 +290,22 @@ const BASE_PROJECTS = [
     videoUrl: "/videos/projects/ai-videos/ai_02.mp4",
     localThumbnail: "/videos/projects/ai-videos/ai_02.jpg",
     localVideo: "/videos/projects/ai-videos/ai_02.mp4",
-    description: "AI-powered SaaS product showcase highlighting real-time revenue, occupancy, and booking analytics.",
+    description: "AI-powered product film for Host Karo: every booking synced onto one live calendar.",
+    role: "AI Video Director & Motion Designer",
+    tags: ["AI Video", "SaaS Promo", "UI Animation", "Calendar Sync"]
+  },
+  {
+    id: "ai-3",
+    title: "",
+    subtitle: "",
+    category: "AI VIDEOS",
+    year: "2026",
+    aspectRatio: "auto",
+    thumbnail: "/videos/projects/ai-videos/ai_03.jpg",
+    videoUrl: "/videos/projects/ai-videos/ai_03.mp4",
+    localThumbnail: "/videos/projects/ai-videos/ai_03.jpg",
+    localVideo: "/videos/projects/ai-videos/ai_03.mp4",
+    description: "AI-powered product film for Host Karo: no more double bookings across channels.",
     role: "AI Video Director & Motion Designer",
     tags: ["AI Video", "SaaS Promo", "UI Animation"]
   }

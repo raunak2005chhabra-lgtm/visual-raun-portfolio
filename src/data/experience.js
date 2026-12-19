@@ -8,7 +8,7 @@ export const EXPERIENCE_ENTRIES = [
     company: "ACE STAYZ",
     role: "Video Editor, Videographer & Designer",
     period: "SEP 2026 — PRESENT",
-    description: "Producing engaging video ads, social media content, and static creatives for digital marketing & Meta Ads campaigns. Shooting and editing high-quality property videos and photos showcasing rooms, amenities, and guest experiences, alongside creating personal brand content for @buildwithaditya (34K+ Instagram followers).",
+    description: "Producing engaging video ads, social media content, and static creatives for digital marketing & Meta Ads campaigns. Shooting and editing high-quality property videos and photos showcasing rooms, amenities, and guest experiences, alongside creating personal brand content for @buildwithaditya.x (34K+ Instagram followers).",
     highlights: ["Meta Ads", "Property Videos", "Personal Branding"],
     accentPhrases: ["Meta Ads campaigns", "property videos", "34K+ Instagram followers"]
   },
