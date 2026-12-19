@@ -215,6 +215,22 @@ const BASE_PROJECTS = [
     tags: ["Vertical 9:16", "Reels", "Short-Form"]
   },
   {
+    id: "shortform-landscape-11",
+    title: "",
+    subtitle: "",
+    category: "INSTAGRAM ADS / SHORT-FORM CONTENT",
+    year: "2026",
+    isLandscape: true,
+    aspectRatio: "16/9",
+    thumbnail: "/videos/projects/instagram-ads/instagram_11.jpg",
+    videoUrl: "/videos/projects/instagram-ads/instagram_11.mp4",
+    localThumbnail: "/videos/projects/instagram-ads/instagram_11.jpg",
+    localVideo: "/videos/projects/instagram-ads/instagram_11.mp4",
+    description: "Personal brand content for @buildwithaditya.",
+    role: "Editor",
+    tags: ["Landscape 16:9", "Personal Branding", "Talking Head"]
+  },
+  {
     id: "shortform-landscape-9",
     title: "",
     subtitle: "",
@@ -362,12 +378,17 @@ const getMappedProjects = () => {
 
       if (staticItem) {
         const updatedItem = { ...staticItem };
-        if (videoAsset) {
+        // an entry that names its own video keeps it (so entries can be reordered freely);
+        // only entries without one are filled from the folder by position
+        const ownVideo = staticItem.localVideo;
+        if (videoAsset && !ownVideo) {
           updatedItem.localVideo = videoAsset.cleanUrl;
           updatedItem.videoUrl = videoAsset.cleanUrl;
         }
-        if (imageAsset) {
-          updatedItem.localThumbnail = imageAsset.cleanUrl;
+        const ownBase = ownVideo ? ownVideo.split('/').pop().split('.')[0] : null;
+        const thumb = ownBase ? images.find((img) => img.filename.split('.')[0] === ownBase) : imageAsset;
+        if (thumb && !staticItem.localThumbnail) {
+          updatedItem.localThumbnail = thumb.cleanUrl;
         }
         finalProjects.push(updatedItem);
       } else if (videoAsset || imageAsset) {
