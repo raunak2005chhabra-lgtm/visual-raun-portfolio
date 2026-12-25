@@ -188,6 +188,7 @@ const BASE_PROJECTS = [
   },
   {
     id: "ads-7",
+    disabled: true,
     title: "",
     subtitle: "",
     category: "INSTAGRAM ADS / SHORT-FORM CONTENT",
@@ -226,8 +227,8 @@ const BASE_PROJECTS = [
     videoUrl: "/videos/projects/instagram-ads/instagram_11.mp4",
     localThumbnail: "/videos/projects/instagram-ads/instagram_11.jpg",
     localVideo: "/videos/projects/instagram-ads/instagram_11.mp4",
-    description: "Personal brand content for @buildwithaditya.x",
-    role: "Editor",
+    description: "Shot and edited personal brand content for @buildwithaditya.x.",
+    role: "Editor & Videographer",
     tags: ["Landscape 16:9", "Personal Branding", "Talking Head"]
   },
   {
@@ -392,6 +393,7 @@ const getMappedProjects = () => {
       const imageAsset = (videoBase && images.find(img => img.filename.split('.')[0] === videoBase)) || (!videoBase ? images[i] : null);
 
       if (staticItem) {
+        if (staticItem.disabled) continue;
         const updatedItem = { ...staticItem };
         // an entry that names its own video keeps it (so entries can be reordered freely);
         // only entries without one are filled from the folder by position
