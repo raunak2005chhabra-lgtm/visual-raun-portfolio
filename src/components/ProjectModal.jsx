@@ -73,11 +73,12 @@ export function ProjectModal({ list, index, onClose, onNavigate }) {
           )}
         </div>
 
-        <div className="modal-info">
-          <div>
-            <h3 className="modal-title">{project.title || project.role}</h3>
-            {project.title && project.role && <p className="modal-role mono">{project.role}</p>}
-          </div>
+        <div className={`modal-info ${!project.title ? 'modal-info-single' : ''}`}>
+          {project.title && (
+            <div>
+              <h3 className="modal-title">{project.title}</h3>
+            </div>
+          )}
           <p className="modal-desc">{project.description}</p>
         </div>
       </div>
