@@ -5,7 +5,7 @@ export const CATEGORIES = [
   { id: 'ALL', label: 'ALL WORK' },
   { id: 'CINEMATICS', label: 'CINEMATICS' },
   { id: 'INSTAGRAM ADS / SHORT-FORM CONTENT', label: 'INSTAGRAM ADS / SHORT-FORM CONTENT' },
-  { id: 'AI VIDEOS', label: 'AI VIDEOS' },
+  { id: 'SAAS VIDEOS', label: 'SAAS VIDEOS' },
   { id: 'PHOTOGRAPHY', label: 'PHOTOGRAPHY' }
   // { id: 'PODCAST', label: 'PODCAST' } // Temporarily disabled
 ];
@@ -263,12 +263,12 @@ const BASE_PROJECTS = [
     tags: ["Landscape 16:9", "Commercial Ad", "Social Campaign"]
   },
 
-  // AI VIDEOS CATEGORY
+  // SAAS VIDEOS CATEGORY
   {
     id: "ai-1",
     title: "",
     subtitle: "",
-    category: "AI VIDEOS",
+    category: "SAAS VIDEOS",
     year: "2026",
     aspectRatio: "auto",
     thumbnail: createPlaceholderSVG("Hostkaro Launch Film", "AI Video Production", "#18160d", "#08080a"),
@@ -283,7 +283,7 @@ const BASE_PROJECTS = [
     id: "ai-2",
     title: "",
     subtitle: "",
-    category: "AI VIDEOS",
+    category: "SAAS VIDEOS",
     year: "2026",
     aspectRatio: "auto",
     thumbnail: createPlaceholderSVG("Hostkaro One Dashboard", "AI Product Film", "#141610", "#08080a"),
@@ -298,7 +298,7 @@ const BASE_PROJECTS = [
     id: "ai-3",
     title: "",
     subtitle: "",
-    category: "AI VIDEOS",
+    category: "SAAS VIDEOS",
     year: "2026",
     aspectRatio: "auto",
     thumbnail: "/videos/projects/ai-videos/ai_03.jpg",
@@ -320,8 +320,8 @@ const projectMediaGlobs = import.meta.glob([
 // Category matching helper based on subfolder or filename prefix
 const detectCategoryFromKey = (key) => {
   const lowerKey = key.toLowerCase();
-  if (lowerKey.includes('/ai-videos/') || lowerKey.includes('ai-video') || lowerKey.includes('ai_')) {
-    return "AI VIDEOS";
+  if (lowerKey.includes('/saas-videos/') || lowerKey.includes('saas-video') || lowerKey.includes('saas_') || lowerKey.includes('/ai-videos/') || lowerKey.includes('ai-video') || lowerKey.includes('ai_')) {
+    return "SAAS VIDEOS";
   }
   if (lowerKey.includes('/cinematics/') || lowerKey.includes('cinematic')) {
     return "CINEMATICS";
@@ -413,11 +413,11 @@ const getMappedProjects = () => {
 
         finalProjects.push({
           id: `${catId.toLowerCase().replace(/[^a-z0-9]/g, '-')}-${i + 1}`,
-          title: catId === "AI VIDEOS" ? "" : projectTitle,
-          subtitle: catId === "AI VIDEOS" ? "" : `${catObj.label} · 2026`,
+          title: catId === "SAAS VIDEOS" ? "" : projectTitle,
+          subtitle: catId === "SAAS VIDEOS" ? "" : `${catObj.label} · 2026`,
           category: catId,
           year: "2026",
-          aspectRatio: catId === "AI VIDEOS" ? "auto" : undefined,
+          aspectRatio: catId === "SAAS VIDEOS" ? "auto" : undefined,
           thumbnail: placeholderFunc(projectTitle, catObj.label, "#1a1a24", "#090910"),
           videoUrl: videoAsset ? videoAsset.cleanUrl : "",
           localThumbnail: imageAsset ? imageAsset.cleanUrl : "",

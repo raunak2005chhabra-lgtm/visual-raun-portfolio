@@ -21,9 +21,9 @@ const GROUPS = [
     blurb: 'Reels and performance ads built around hooks, pacing and retention. Hover to pause, drag to scrub.',
   },
   {
-    id: 'AI VIDEOS',
+    id: 'SAAS VIDEOS',
     code: 'V3',
-    label: 'AI Videos',
+    label: 'SaaS Videos',
     blurb: 'AI-driven launch films and product showcases.',
   },
 ];
@@ -418,13 +418,13 @@ export function Work() {
                   label="Cinematic films, moving right to left"
                 />
               ) : (
-                <div className={`grid-2 ${g.id === 'AI VIDEOS' ? 'grid-auto' : ''}`}>
+                <div className={`grid-2 ${g.id === 'SAAS VIDEOS' ? 'grid-auto' : ''}`}>
                   {items.map((p, i) => (
                     <VideoCard
                       key={p.id}
                       project={p}
                       index={i}
-                      variant={g.id === 'AI VIDEOS' || p.aspectRatio === 'auto' ? 'auto' : 'landscape'}
+                      variant={g.id === 'SAAS VIDEOS' || p.aspectRatio === 'auto' ? 'auto' : 'landscape'}
                       onOpen={openGroup}
                     />
                   ))}
