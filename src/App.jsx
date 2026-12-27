@@ -18,8 +18,7 @@ import { toast } from './hooks';
 import './styles/site.css';
 import { startLenis, stopLenis } from './lenis';
 
-// new key so a look saved before VHS became the default doesn't override it
-const LUT_KEY = 'raun_lut_v2';
+const LUT_KEY = 'raun_lut_v3';
 
 export function App() {
   const [player, setPlayer] = useState(() => {
@@ -42,7 +41,12 @@ export function App() {
   }));
   const [lut, setLut] = useState(() => {
     try {
-      const saved = localStorage.getItem(LUT_KEY);
+      let saved = localStorage.getItem(LUT_KEY);
+      if (saved === null) {
+        // v2 auto-saved VHS on first visit. Keep other explicit choices.
+        const previous = localStorage.getItem('raun_lut_v2');
+        if (previous !== 'vhs') saved = previous;
+      }
       if (LUTS.some((l) => l.id === saved)) return saved;
     } catch {
       /* storage blocked */
@@ -97,7 +101,6 @@ export function App() {
       <Loader skipIntro={!!player} />
       <Cursor />
       <div className="grain" aria-hidden="true" />
-      <div className="vhs-lines" aria-hidden="true" />
       <Nav lut={lut} onCycleLut={cycleLut} />
       <main>
         <Hero onOpen={openProject} paused={!!player} />
