@@ -1050,6 +1050,10 @@ code {
   align-items: flex-end;
   column-gap: 0.12em;
 }
+/* Align the visible strokes of the R and I with the copy below. */
+.hero-name .px-text {
+  margin-inline-start: -0.035em;
+}
 .px-text {
   display: inline-flex;
 }
@@ -1069,11 +1073,11 @@ code {
 .hero-surname {
   align-self: flex-end;
   font-family: var(--font-body);
-  font-size: min(1.25vw, 2.1vh, 1.1rem);
+  font-size: 0.0845em;
   letter-spacing: 0.5em;
   font-weight: 500;
   color: var(--paper-dim);
-  padding-bottom: var(--surname-base, 0.55em);
+  padding-bottom: 0.27em;
   writing-mode: vertical-rl;
 }
 .hero-bottom {
@@ -1089,6 +1093,7 @@ code {
   text-wrap: balance;
 }
 .hero-line-main {
+  margin-inline-start: -0.05em;
   font-family: var(--font-display);
   font-weight: 600;
   font-variation-settings: 'wdth' 90;
@@ -3508,7 +3513,7 @@ html:not(.display-ready) .stat-lead .stat-value {
   .hero-surname {
     writing-mode: horizontal-tb;
     width: 100%;
-    padding: 10px 0 0 4px;
+    padding: 10px 0 0;
     letter-spacing: 0.6em;
     font-size: 0.8rem;
   }

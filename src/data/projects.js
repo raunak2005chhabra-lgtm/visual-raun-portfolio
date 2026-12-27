@@ -192,7 +192,7 @@ export const TRACKS = [
   {
     code: 'V1',
     id: 'cinematics',
-    speed: 55,
+    speed: -55,
     label: 'Cinematics',
     blurb: 'Short films I shot, edited and graded.',
     items: PROJECTS.filter(p => p.category === STORY),
