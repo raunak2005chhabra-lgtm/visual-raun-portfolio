@@ -9,7 +9,7 @@ export const SHOWREEL = {
   number: 'Showreel',
   category: '2026',
   // Keep the cached playback files and the chapter list on the same edit.
-  revision: '3335e9376f',
+  revision: 'b4a3ed69f4',
   full: '/videos/showreel/showreel.mp4',
   mobile: '/videos/showreel/mobile.mp4',
   preview: '/videos/showreel/glimpse.mp4',
