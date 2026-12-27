@@ -44,36 +44,58 @@ html[data-lut='noir'] {
 }
 html[data-lut='vhs'] {
   --accent-2: #2ef2ff;
+  --scanlines: repeating-linear-gradient(0deg,
+    rgb(0 0 0 / 24%) 0 1px, rgb(222 243 239 / 6%) 1px 2px, transparent 2px 4px);
 }
 html[data-lut='vhs'] .hero-video {
-  /* faded tape look: lifted blacks, softened highlights, warm cast */
-  --lut: sepia(0.15) saturate(1.2) contrast(0.93) brightness(0.93) hue-rotate(-6deg);
+  --lut: sepia(.22) saturate(1.5) contrast(.88) brightness(1.1) hue-rotate(-4deg);
 }
 .graded {
   filter: var(--lut);
   transition: filter 0.7s ease;
 }
-/* Keep the tape texture behind the type and off the work samples. */
-.hero-shade::after {
+html.modal-open .graded {
+  filter: none;
+}
+
+/* Tape texture sits under the type and behind the work cards. */
+html[data-lut='vhs']:not(.modal-open) :is(.hero-shade, .ambient)::after {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0;
-  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 3px);
-  transition: opacity 0.6s ease;
+  background: var(--scanlines);
 }
-html[data-lut='vhs']:not(.modal-open) .hero-shade::after {
-  opacity: 0.22;
-  animation: vhs-roll 6s linear infinite;
+html[data-lut='vhs'] .ambient::after {
+  opacity: .38;
 }
-html.modal-open .graded {
-  filter: none;
+html[data-lut='vhs'] :is(.hero-name .px-text, .sec-title) {
+  text-shadow: -.014em 0 1px rgb(46 242 255 / 80%), .014em 0 1px rgb(255 76 22 / 90%);
+}
+html[data-lut='vhs'] .vf-top-left,
+html[data-lut='vhs'] .vf-specialty {
+  font-family: 'VT323', monospace;
+  font-size: clamp(.9rem, 1.4vw, 1.3rem);
+  letter-spacing: .06em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* A narrow band of tracking noise rolls up the viewfinder and fades away. */
+  html[data-lut='vhs']:not(.modal-open) .hero-shade::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(transparent 44%, rgb(199 245 241 / 10%) 50%, transparent 51%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='60'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.025 .82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mask-image: linear-gradient(transparent 42%, #0006 49%, #000 50%, transparent 50.4%, #0004 51%, transparent 54%);
+    animation: vhs-roll 6.8s linear infinite;
+  }
 }
 @keyframes vhs-roll {
-  to {
-    background-position: 0 120px;
-  }
+  0% { transform: translateY(50%); opacity: 0; }
+  5%, 43% { opacity: .52; }
+  54%, 100% { transform: translateY(-52%); opacity: 0; }
 }
 
 /* ---- Base ------------------------------------------------------------ */
@@ -446,105 +468,62 @@ code {
 }
 
 /* ==========================================================================
-   Loader — film leader countdown + slate
+   Loader — one two-second slate, including the exit
    ========================================================================== */
 .loader {
+  --slate-time: 2s;
   position: fixed;
   inset: 0;
   z-index: 9500;
   background: var(--ink);
   display: grid;
   place-items: center;
-  transition: clip-path 0.38s var(--ease);
-  clip-path: inset(0 0 0 0);
+  animation: slate-out var(--slate-time) var(--ease) both;
 }
-.loader.is-exit {
-  clip-path: inset(0 0 100% 0);
-}
-.loader-crosshair {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(var(--line), var(--line)) center / 1px 100% no-repeat,
-    linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat;
-}
-.loader-leader {
-  position: relative;
-  width: min(56vmin, 380px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 2px solid var(--line-strong);
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-}
-.loader-leader::after {
-  content: '';
-  position: absolute;
-  inset: 14%;
-  border-radius: 50%;
-  border: 2px solid var(--line-strong);
-}
-@property --deg {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-.loader-sweep {
-  position: absolute;
-  inset: 0;
-  animation: sweep 0.52s linear forwards;
-  background: conic-gradient(color-mix(in srgb, var(--accent) 40%, transparent) var(--deg), transparent var(--deg));
-}
-@keyframes sweep {
-  from { --deg: 0deg; }
-  to { --deg: 360deg; }
-}
-.loader-num {
-  position: relative;
-  z-index: 1;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: min(30vmin, 210px);
-  line-height: 1;
+@keyframes slate-out {
+  0%, 82% { clip-path: inset(0); }
+  100% { clip-path: inset(0 0 100% 0); }
 }
 .loader-slate {
-  width: min(86vw, 460px);
-  animation: slate-in 0.35s var(--ease-bounce);
+  width: min(86vw, 460px, 108svh);
+  animation: slate-in 0.36s var(--ease) both;
 }
 @keyframes slate-in {
-  from { transform: scale(0.85) rotate(-3deg); opacity: 0; }
+  from { transform: translateY(10px) scale(.96); opacity: 0; }
 }
 .slate-clapper {
-  height: 44px;
+  height: clamp(30px, 9vw, 44px);
   border-radius: 8px 8px 0 0;
   background: repeating-linear-gradient(-55deg, var(--paper) 0 26px, var(--ink) 26px 52px);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
   transform-origin: 0 100%;
-  animation: clap 0.4s var(--ease) 0.15s both;
+  animation: clap var(--slate-time) both;
 }
 @keyframes clap {
-  from { transform: rotate(-18deg); }
-  to { transform: rotate(0deg); }
+  0%, 14% { transform: rotate(-18deg); animation-timing-function: cubic-bezier(.46, 0, .8, .5); }
+  68% { transform: rotate(0); animation-timing-function: ease-out; }
+  72% { transform: rotate(-.85deg); animation-timing-function: ease-in; }
+  77%, 100% { transform: rotate(0); }
 }
 .slate-body {
   border: 2px solid var(--paper);
-  border-top: 0;
   border-radius: 0 0 8px 8px;
-  padding: 18px 20px;
+  padding: clamp(12px, 4vw, 18px) clamp(12px, 4vw, 20px);
   display: grid;
   gap: 12px;
 }
 .slate-row {
   display: flex;
   align-items: baseline;
-  gap: 12px;
+  gap: clamp(7px, 2.4vw, 12px);
   font-family: var(--font-body);
   font-weight: 550;
   font-size: 0.75rem;
-  color: var(--muted);
+  color: var(--paper-dim);
 }
 .slate-row strong {
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: clamp(1rem, 5.2vw, 1.5rem);
   color: var(--paper);
   margin-right: auto;
 }
@@ -552,6 +531,14 @@ code {
   position: absolute;
   bottom: 28px;
   color: var(--muted);
+}
+@media (max-height: 480px) {
+  /* Leave space for the open arm on phones held sideways. */
+  .loader-slate { width: min(86vw, 95svh); margin-top: 8svh; }
+  .slate-clapper { height: 9svh; }
+  .slate-body { padding: 10px 14px; gap: 4px; }
+  .slate-row strong { font-size: clamp(1rem, 5svh, 1.5rem); }
+  .loader-skip { bottom: 10px; }
 }
 
 /* ==========================================================================

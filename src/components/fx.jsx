@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { hasFinePointer, prefersReducedMotion, useInView } from '../hooks';
 
 /* ------------------------------------------------------------------ */
@@ -255,8 +255,18 @@ export function RotatingWord({ words, interval = 2000 }) {
   const boxRef = useRef(null);
   useEffect(() => {
     if (prefersReducedMotion()) return;
-    const id = setInterval(() => setIndex((i) => (i + 1) % words.length), interval);
-    return () => clearInterval(id);
+    // Show the first word for a full interval after the slate clears.
+    let id;
+    const start = () => {
+      id = setInterval(() => setIndex((i) => (i + 1) % words.length), interval);
+    };
+    if (document.documentElement.classList.contains('is-loading')) {
+      window.addEventListener('raun:slate-end', start, { once: true });
+    } else start();
+    return () => {
+      window.removeEventListener('raun:slate-end', start);
+      clearInterval(id);
+    };
   }, [words.length, interval]);
   // The box eases to the width of the current word, so there is never a gap
   // after short words and the sentence closes up smoothly.
@@ -363,21 +373,31 @@ export function Toaster() {
   );
 }
 
-/* Film-leader countdown shown once per browser session. */
+/* Play the slate once per tab, except on shared links and reduced motion. */
+const SLATE_KEY = 'raun_slate_seen';
+
 export function Loader({ skipIntro }) {
-  const [stage, setStage] = useState(() => {
-    if (skipIntro || location.hash || prefersReducedMotion()) return 'done';
+  const [showSlate, setShowSlate] = useState(() => {
+    if (skipIntro || location.hash || prefersReducedMotion()) return false;
     try {
-      if (sessionStorage.getItem('raun_intro_seen')) return 'done';
+      return !sessionStorage.getItem(SLATE_KEY);
+    } catch {
+      return true;
+    }
+  });
+
+  const finish = useCallback(() => {
+    try {
+      sessionStorage.setItem(SLATE_KEY, '1');
     } catch {
       /* storage blocked */
     }
-    return 3;
-  });
+    setShowSlate(false);
+    window.dispatchEvent(new Event('raun:slate-end'));
+  }, []);
 
-  useEffect(() => {
-    if (stage === 'done') {
-      document.documentElement.classList.remove('is-loading');
+  useLayoutEffect(() => {
+    if (!showSlate) {
       // A shared link can arrive before React mounts its target or the intro unlocks scrolling.
       const target = document.getElementById(location.hash.slice(1));
       if (!target) return;
@@ -387,64 +407,43 @@ export function Loader({ skipIntro }) {
       return () => cancelAnimationFrame(frame);
     }
     document.documentElement.classList.add('is-loading');
-    const next = { 3: 2, 2: 1, 1: 'slate', slate: 'exit', exit: 'done' };
-    const wait = { 3: 170, 2: 170, 1: 170, slate: 300, exit: 380 };
-    const t = setTimeout(() => {
-      if (next[stage] === 'done') {
-        try {
-          sessionStorage.setItem('raun_intro_seen', '1');
-        } catch {
-          /* storage blocked */
-        }
-      }
-      setStage(next[stage]);
-    }, wait[stage]);
+    // Still unlock the page if the browser suppresses the CSS animation.
+    const fallback = setTimeout(finish, 2400);
     const dismiss = e => {
-      if (['Escape', 'Enter', 'Tab', ' '].includes(e.key)) setStage('done');
+      if (['Escape', 'Enter', 'Tab', ' '].includes(e.key)) finish();
     };
     window.addEventListener('keydown', dismiss);
     return () => {
-      clearTimeout(t);
+      document.documentElement.classList.remove('is-loading');
+      clearTimeout(fallback);
       window.removeEventListener('keydown', dismiss);
     };
-  }, [stage]);
+  }, [showSlate, finish]);
 
-  if (stage === 'done') return null;
-
-  const skip = () => {
-    try {
-      sessionStorage.setItem('raun_intro_seen', '1');
-    } catch {
-      /* storage blocked */
-    }
-    setStage('done');
-  };
+  if (!showSlate) return null;
 
   return (
-    <div className={`loader ${stage === 'exit' ? 'is-exit' : ''}`} onClick={skip} role="presentation">
-      <div className="loader-crosshair" />
-      {typeof stage === 'number' ? (
-        <div className="loader-leader">
-          <div className="loader-sweep" key={stage} />
-          <span className="loader-num">{stage}</span>
-        </div>
-      ) : (
-        <div className="loader-slate">
-          <div className="slate-clapper" />
-          <div className="slate-body">
-            <div className="slate-row">
-              <span>PROD.</span>
-              <strong>RAUNAK CHHABRA</strong>
-            </div>
-            <div className="slate-row">
-              <span>SCENE</span>
-              <strong>PORTFOLIO</strong>
-              <span>TAKE</span>
-              <strong>26</strong>
-            </div>
+    <div
+      className="loader"
+      role="presentation"
+      onClick={finish}
+      onAnimationEnd={e => { if (e.target === e.currentTarget) finish(); }}
+    >
+      <div className="loader-slate">
+        <div className="slate-clapper" />
+        <div className="slate-body">
+          <div className="slate-row">
+            <span>PROD.</span>
+            <strong>RAUNAK CHHABRA</strong>
+          </div>
+          <div className="slate-row">
+            <span>SCENE</span>
+            <strong>PORTFOLIO</strong>
+            <span>TAKE</span>
+            <strong>26</strong>
           </div>
         </div>
-      )}
+      </div>
       <span className="loader-skip mono">CLICK TO SKIP</span>
     </div>
   );
