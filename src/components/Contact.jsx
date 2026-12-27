@@ -3,7 +3,15 @@ import { ArrowUpRight, Copy, FileDown, FileText, Mail } from 'lucide-react';
 import { InstagramIcon, LinkedinIcon, WhatsappIcon } from './BrandIcons';
 import { CONTACT_INFO } from '../data/experience';
 import { Magnetic, ScrambleText, RevealTitle } from './fx';
-import { openEmail, toast } from '../hooks';
+import { toast } from '../hooks';
+import '@fontsource/vt323/latin-400.css';
+
+function startProject(event) {
+  event.preventDefault();
+  const compose = window.open(CONTACT_INFO.gmailComposeUrl, '_blank');
+  if (compose) compose.opener = null;
+  else window.location.href = CONTACT_INFO.mailtoUrl;
+}
 
 const istTime = () =>
   new Intl.DateTimeFormat('en-IN', {
@@ -37,10 +45,7 @@ export function Contact() {
       icon: Mail,
       value: CONTACT_INFO.email,
       href: CONTACT_INFO.gmailComposeUrl,
-      onClick: (e) => {
-        e.preventDefault();
-        openEmail(CONTACT_INFO.gmailComposeUrl, CONTACT_INFO.mailtoUrl);
-      },
+      onClick: startProject,
       extra: (
         <button className="copy-btn" onClick={copyEmail} aria-label="Copy email address" data-cursor="COPY">
           <Copy size={16} />
@@ -69,10 +74,8 @@ export function Contact() {
                 href={CONTACT_INFO.gmailComposeUrl}
                 className="rec-button"
                 data-cursor="ACTION!"
-                onClick={(e) => {
-                  e.preventDefault();
-                  openEmail(CONTACT_INFO.gmailComposeUrl, CONTACT_INFO.mailtoUrl);
-                }}
+                aria-label="Email Raunak to start a project"
+                onClick={startProject}
               >
                 <svg viewBox="0 0 200 200" className="rec-ring" aria-hidden="true">
                   <defs>

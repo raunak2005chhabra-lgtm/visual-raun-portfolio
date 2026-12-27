@@ -3,42 +3,42 @@
 export const SERVICES = [
   {
     number: "01",
-    title: "VIDEO EDITING",
-    description: "Turning raw footage into structured, engaging visual stories with precise pacing and narrative flow.",
-    tag: "Timeline & Pacing",
+    title: "EDITING & MOTION DESIGN",
+    description: "I build demos around a single task, like booking a room, using screen recordings and animation.",
+    tag: "Product demos",
     localMedia: "/images/services/video-editing.png",
     localVideo: "",
     previewImage: "/images/services/video-editing.png",
-    details: ["Narrative Pacing", "Sound Design & Mix", "Multi-Cam Assembly", "Motion Graphics"]
+    details: ["SaaS Explainers", "UI Animation", "Sound Design", "Motion Graphics"]
   },
   {
     number: "02",
     title: "SOCIAL MEDIA CONTENT",
-    description: "Short-form content designed specifically around attention retention, pacing, and platform algorithms.",
-    tag: "Hooks & Engagement",
+    description: "I cut interviews and talking-head footage into reels, paid ads and monthly video series.",
+    tag: "Reels & ads",
     localMedia: "/images/services/social-content.png",
     localVideo: "",
     previewImage: "/images/services/social-content.png",
-    details: ["Retention Hook Strategy", "Kinetic Typography", "TikTok & Reels", "Platform Optimization"]
+    details: ["Meta Ads", "Animated Captions", "TikTok", "Instagram Reels"]
   },
   {
     number: "03",
     title: "CINEMATOGRAPHY",
-    description: "Shooting cinematic visuals with intentional camera movement, lighting design, and framing for creators and brands.",
-    tag: "Camera & Framing",
+    description: "I plan the shots, set up lighting and film on location for hotels, restaurants and short films.",
+    tag: "On location",
     localMedia: "/images/services/cinematography.png",
     localVideo: "",
     previewImage: "/images/services/cinematography.png",
-    details: ["Camera Direction", "Lighting Design", "Movement & Gimbals", "Composition"]
+    details: ["Shot Planning", "Lighting", "Camera Operation", "Gimbals"]
   },
   {
     number: "04",
     title: "PHOTOGRAPHY",
-    description: "Editorial, product, event, and brand photography capturing raw moments and polished commercial stills.",
-    tag: "Stills & Composition",
+    description: "I photograph people, products and interiors. I also cover events and retouch the final images.",
+    tag: "Stills",
     localMedia: "/images/services/photography.png",
     localVideo: "",
     previewImage: "/images/services/photography.png",
-    details: ["Editorial Portraits", "Brand & Commercial", "Event Documentation", "High-End Retouching"]
+    details: ["Portraits", "Product Photos", "Events", "Retouching"]
   }
 ];

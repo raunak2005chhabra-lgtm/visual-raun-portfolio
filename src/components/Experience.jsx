@@ -4,8 +4,9 @@ import { CONTACT_INFO, EXPERIENCE_ENTRIES } from '../data/experience';
 import { Magnetic, Reveal, RevealTitle } from './fx';
 
 const RANGE_START = new Date(2023, 0, 1);
-const RANGE_END = new Date(2027, 0, 1);
-const YEARS = [2023, 2024, 2025, 2026];
+const lastYear = Math.max(2026, new Date().getFullYear());
+const RANGE_END = new Date(lastYear + 1, 0, 1);
+const YEARS = Array.from({ length: lastYear - RANGE_START.getFullYear() + 1 }, (_, i) => RANGE_START.getFullYear() + i);
 
 const toDate = (ym) => {
   const [y, m] = ym.split('-').map(Number);
@@ -15,7 +16,7 @@ const pct = (d) => ((d - RANGE_START) / (RANGE_END - RANGE_START)) * 100;
 const fromPct = (p) => new Date(RANGE_START.getTime() + (p / 100) * (RANGE_END - RANGE_START));
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 const stamp = (d) => `${MONTHS[d.getMonth()]} ’${String(d.getFullYear()).slice(2)}`;
-const MONTH_PCT = 100 / 48; // the range is four years
+const MONTH_PCT = 100 / (YEARS.length * 12);
 
 const highlight = (text, phrases = []) => {
   if (!phrases.length) return text;
@@ -54,9 +55,10 @@ export function Experience() {
   const moveHead = (p) => {
     const v = Math.min(100, Math.max(0, p));
     setHead(v);
-    // newest role first when two overlap
+    // Prefer the newest role, keeping the selected layer for identical dates.
     const hit = clips.findIndex((c) => v >= c.left && v <= c.left + c.width);
-    if (hit !== -1) setSelected(hit);
+    if (hit === -1) return;
+    if (clips[hit].start !== item.start || clips[hit].end !== item.end) setSelected(hit);
   };
   const pctFromEvent = (e) => {
     const r = laneRef.current.getBoundingClientRect();
@@ -91,7 +93,7 @@ export function Experience() {
             Where I’ve <em>worked</em>
           </RevealTitle>
           <Reveal as="p" className="sec-blurb" delay={160}>
-            Every role is a clip on the timeline. Drag the playhead or click a clip to load it into the viewer.
+            Drag the playhead or select a role.
           </Reveal>
         </header>
 
@@ -111,6 +113,7 @@ export function Experience() {
             <button
               key={c.id}
               className={`xp-track ${selected === i ? 'is-selected' : ''}`}
+              aria-pressed={selected === i}
               onClick={() => {
                 setSelected(i);
                 setHead(c.left + c.width / 2);
@@ -170,7 +173,7 @@ export function Experience() {
           <div className="xp-tags">
             {item.highlights.map((h) => (
               <span key={h} className="chip">
-                #{h}
+                {h}
               </span>
             ))}
           </div>
@@ -178,7 +181,7 @@ export function Experience() {
 
         <Reveal className="resume-strip">
           <div>
-            <p className="resume-strip-title">Experience, education, skills & awards — one page.</p>
+            <p className="resume-strip-title">Raunak Chhabra · Résumé</p>
           </div>
           <Magnetic>
             <a
@@ -187,7 +190,7 @@ export function Experience() {
               download="Raunak_Chhabra_Resume.pdf"
               data-cursor="GET PDF"
             >
-              Download resume <Download size={18} />
+              Download résumé <Download size={18} />
             </a>
           </Magnetic>
         </Reveal>

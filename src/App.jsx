@@ -6,6 +6,8 @@ import { Hero } from './components/Hero';
 import { Marquee } from './components/Marquee';
 import { Manifesto } from './components/Manifesto';
 import { Work } from './components/Work';
+import { ProjectModal } from './components/ProjectModal';
+import { PROJECTS, SHOWREEL } from './data/projects';
 import { Services } from './components/Services';
 import { Experience } from './components/Experience';
 import { About } from './components/About';
@@ -20,6 +22,24 @@ import { startLenis, stopLenis } from './lenis';
 const LUT_KEY = 'raun_lut_v2';
 
 export function App() {
+  const [player, setPlayer] = useState(() => {
+    const id = new URLSearchParams(location.search).get('film');
+    if (id === SHOWREEL.id) return { list: [SHOWREEL], index: 0 };
+    const index = PROJECTS.findIndex(p => p.id === id);
+    return index < 0 ? null : { list: PROJECTS, index };
+  });
+  const openProject = (project, list = PROJECTS) => setPlayer({ list, index: list.indexOf(project) });
+  const closeProject = () => {
+    const url = new URL(location.href);
+    if (url.searchParams.has('film')) {
+      url.searchParams.delete('film');
+      history.replaceState(history.state, '', url);
+    }
+    setPlayer(null);
+  };
+  const navigate = direction => setPlayer(({ list, index }) => ({
+    list, index: (index + direction + list.length) % list.length,
+  }));
   const [lut, setLut] = useState(() => {
     try {
       const saved = localStorage.getItem(LUT_KEY);
@@ -69,28 +89,29 @@ export function App() {
 
   return (
     <>
-      <Analytics />
+      {!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && <Analytics />}
       <div className="ambient" aria-hidden="true">
         <span className="ambient-glow a" />
         <span className="ambient-glow b" />
       </div>
-      <Loader />
+      <Loader skipIntro={!!player} />
       <Cursor />
       <div className="grain" aria-hidden="true" />
       <div className="vhs-lines" aria-hidden="true" />
       <Nav lut={lut} onCycleLut={cycleLut} />
       <main>
-        <Hero />
+        <Hero onOpen={openProject} paused={!!player} />
         <Marquee />
+        <Work onOpen={openProject} paused={!!player} />
         <Manifesto />
-        <Work />
-        <Services />
+        <Services paused={!!player} />
         <Experience />
         <About />
         <Contact />
       </main>
       <Footer />
       <Toaster />
+      {player && <ProjectModal {...player} onClose={closeProject} onNavigate={navigate} />}
     </>
   );
 }

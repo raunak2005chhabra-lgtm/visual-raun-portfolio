@@ -58,6 +58,15 @@ export function Nav({ lut, onCycleLut }) {
 
   useEffect(() => {
     document.documentElement.classList.toggle('menu-open', menuOpen);
+    if (!menuOpen) return;
+    const close = e => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        document.querySelector('.burger')?.focus();
+      }
+    };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
   }, [menuOpen]);
 
   const currentLut = LUTS.find((l) => l.id === lut) || LUTS[0];
@@ -121,6 +130,7 @@ export function Nav({ lut, onCycleLut }) {
             className={`burger ${menuOpen ? 'is-open' : ''}`}
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
             onClick={() => setMenuOpen((o) => !o)}
           >
             <span />
@@ -129,7 +139,7 @@ export function Nav({ lut, onCycleLut }) {
         </div>
       </header>
 
-      <div className={`mobile-menu ${menuOpen ? 'is-open' : ''}`} aria-hidden={!menuOpen}>
+      <div id="mobile-menu" className={`mobile-menu ${menuOpen ? 'is-open' : ''}`} aria-hidden={!menuOpen}>
         {LINKS.map((link, i) => (
           <a
             key={link.id}

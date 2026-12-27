@@ -3,22 +3,15 @@ import { Reveal, RevealTitle } from './fx';
 import { prefersReducedMotion, useInView } from '../hooks';
 
 const TOOLS = [
-  { label: 'Premiere Pro', x: 3, y: 6, r: -6 },
-  { label: 'After Effects', x: 37, y: 4, r: 4 },
-  { label: 'Ad Strategy', x: 71, y: 8, r: 6 },
-  { label: 'Lightroom', x: 6, y: 30, r: 5 },
-  { label: 'Color Grading', x: 36, y: 29, r: -2 },
-  { label: 'Photoshop', x: 70, y: 32, r: -3 },
-  { label: 'Claude', x: 4, y: 54, r: -4 },
-  { label: 'ChatGPT', x: 25, y: 56, r: 3 },
-  { label: 'Gemini', x: 48, y: 53, r: -3 },
-  { label: 'Antigravity', x: 69, y: 56, r: 4 },
-  { label: 'Cinematography', x: 2, y: 78, r: -4 },
-  { label: 'Motion Graphics', x: 38, y: 77, r: 3 },
-  { label: 'Codex', x: 72, y: 75, r: -5 },
+  { label: 'Premiere Pro', x: 5, y: 9, r: -6 },
+  { label: 'After Effects', x: 52, y: 7, r: 4 },
+  { label: 'Lightroom', x: 13, y: 36, r: 5 },
+  { label: 'Photoshop', x: 57, y: 36, r: -3 },
+  { label: 'Sound design', x: 5, y: 62, r: -3 },
+  { label: 'Colour grading', x: 51, y: 62, r: 3 },
 ];
 
-/* Drag the handle to flip between flat LOG footage and the graded look. */
+/* Two live colour treatments of the same portrait. */
 function GradeCompare() {
   const [pos, setPos] = useState(50);
   const [ref, inView] = useInView({ threshold: 0.5 });
@@ -65,7 +58,7 @@ function GradeCompare() {
       }}
       data-cursor="DRAG ⟷"
       role="slider"
-      aria-label="Compare ungraded and graded portrait"
+      aria-label="Compare monochrome and warm portrait treatments"
       aria-valuenow={Math.round(pos)}
       aria-valuemin={0}
       aria-valuemax={100}
@@ -75,10 +68,10 @@ function GradeCompare() {
         if (e.key === 'ArrowRight') setPos((p) => Math.min(100, p + 5));
       }}
     >
-      <img src="/images/profile/profile.jpeg" alt="Raunak Chhabra" className="grade-img grade-log" draggable="false" />
-      <img src="/images/profile/profile.jpeg" alt="" className="grade-img grade-graded graded" draggable="false" />
-      <span className="grade-tag left mono">LOG</span>
-      <span className="grade-tag right mono">GRADED</span>
+      <img src="/images/profile/profile.jpeg" alt="Raunak Chhabra" className="grade-img grade-log" draggable="false" loading="lazy" />
+      <img src="/images/profile/profile.jpeg" alt="" className="grade-img grade-graded" draggable="false" loading="lazy" />
+      <span className="grade-tag left mono">Mono</span>
+      <span className="grade-tag right mono">Warm</span>
       <span className="grade-handle">
         <span className="grade-knob">⟷</span>
       </span>
@@ -141,7 +134,7 @@ export function About() {
       <div className="container about-grid">
         <Reveal className="about-media">
           <GradeCompare />
-          <p className="about-caption mono">↑ Drag to grade the shot</p>
+          <p className="about-caption mono">Drag to compare the two looks</p>
         </Reveal>
 
         <div className="about-text">

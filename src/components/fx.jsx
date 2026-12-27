@@ -254,6 +254,7 @@ export function RotatingWord({ words, interval = 2000 }) {
   const [index, setIndex] = useState(0);
   const boxRef = useRef(null);
   useEffect(() => {
+    if (prefersReducedMotion()) return;
     const id = setInterval(() => setIndex((i) => (i + 1) % words.length), interval);
     return () => clearInterval(id);
   }, [words.length, interval]);
@@ -262,10 +263,15 @@ export function RotatingWord({ words, interval = 2000 }) {
   useLayoutEffect(() => {
     const box = boxRef.current;
     const item = box?.querySelectorAll('.rot-word-item')[index];
-    if (item) box.style.width = `${item.offsetWidth}px`;
+    if (!item) return;
+    const size = () => { box.style.width = `${item.offsetWidth}px`; };
+    size();
+    const observer = new ResizeObserver(size);
+    observer.observe(item);
+    return () => observer.disconnect();
   }, [index]);
   return (
-    <span className="rot-word" ref={boxRef} aria-live="polite">
+    <span className="rot-word" ref={boxRef}>
       {words.map((w, i) => (
         <span
           key={w}
@@ -358,9 +364,9 @@ export function Toaster() {
 }
 
 /* Film-leader countdown shown once per browser session. */
-export function Loader() {
+export function Loader({ skipIntro }) {
   const [stage, setStage] = useState(() => {
-    if (prefersReducedMotion()) return 'done';
+    if (skipIntro || location.hash || prefersReducedMotion()) return 'done';
     try {
       if (sessionStorage.getItem('raun_intro_seen')) return 'done';
     } catch {
@@ -372,11 +378,17 @@ export function Loader() {
   useEffect(() => {
     if (stage === 'done') {
       document.documentElement.classList.remove('is-loading');
-      return;
+      // A shared link can arrive before React mounts its target or the intro unlocks scrolling.
+      const target = document.getElementById(location.hash.slice(1));
+      if (!target) return;
+      const frame = requestAnimationFrame(() => {
+        if (!window.scrollY) target.scrollIntoView({ behavior: 'instant', block: 'start' });
+      });
+      return () => cancelAnimationFrame(frame);
     }
     document.documentElement.classList.add('is-loading');
     const next = { 3: 2, 2: 1, 1: 'slate', slate: 'exit', exit: 'done' };
-    const wait = { 3: 520, 2: 520, 1: 520, slate: 700, exit: 650 };
+    const wait = { 3: 170, 2: 170, 1: 170, slate: 300, exit: 380 };
     const t = setTimeout(() => {
       if (next[stage] === 'done') {
         try {
@@ -387,7 +399,14 @@ export function Loader() {
       }
       setStage(next[stage]);
     }, wait[stage]);
-    return () => clearTimeout(t);
+    const dismiss = e => {
+      if (['Escape', 'Enter', 'Tab', ' '].includes(e.key)) setStage('done');
+    };
+    window.addEventListener('keydown', dismiss);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener('keydown', dismiss);
+    };
   }, [stage]);
 
   if (stage === 'done') return null;

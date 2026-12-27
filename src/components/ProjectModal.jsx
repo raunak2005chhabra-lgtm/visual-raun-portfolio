@@ -1,87 +1,179 @@
-import React, { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, X } from 'lucide-react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, Check, Link2, Mail, X } from 'lucide-react';
+import { briefLinks } from '../data/experience';
 
-/* Full-length player with sound. Prefers /videos/full-projects/, falls back to the preview loop. */
-export function ProjectModal({ list, index, onClose, onNavigate }) {
-  const project = list[index];
-  const previewSrc = project?.localVideo || project?.videoUrl || '';
-  const fullSrc = previewSrc.replace('/videos/projects/', '/videos/full-projects/');
-  const [src, setSrc] = useState(fullSrc);
-  const [prevFull, setPrevFull] = useState(fullSrc);
+function FilmActions({ project }) {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef(null);
+  useLayoutEffect(() => () => clearTimeout(timer.current), []);
+  const copyLink = async () => {
+    const url = new URL(location.pathname, location.origin);
+    url.searchParams.set('film', project.id);
+    try {
+      await navigator.clipboard.writeText(url.href);
+      setCopied(true);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.prompt('Copy this film link', url.href);
+    }
+  };
+  return (
+    <>
+      <button className="modal-nav" onClick={copyLink} aria-label={copied ? 'Link copied' : 'Copy film link'} title="Copy film link">
+        {copied ? <Check size={18} color="var(--accent-2)" /> : <Link2 size={18} />}
+      </button>
+      <a className="modal-nav" href={briefLinks({ film: project.title }).email} aria-label="Enquire about a similar project" title="Enquire about a similar project">
+        <Mail size={17} />
+      </a>
+    </>
+  );
+}
 
-  if (prevFull !== fullSrc) {
-    setPrevFull(fullSrc);
-    setSrc(fullSrc);
-  }
+function Film({ project }) {
+  const [failed, setFailed] = useState(false);
+  // Choose once per opening so rotation or resizing never restarts playback.
+  const [source] = useState(() => {
+    const file = project.mobile && window.matchMedia('(max-width: 900px)').matches
+      ? project.mobile
+      : project.full;
+    return project.revision ? `${file}?v=${project.revision}` : file;
+  });
+  const videoRef = useRef(null);
+  const { chapters } = project;
+  const initialChapter = chapters?.[0]?.start === 0 ? 0 : -1;
+  const [activeChapter, setActiveChapter] = useState(initialChapter);
+  useLayoutEffect(() => {
+    const video = videoRef.current;
+    if (!chapters || !video) return;
 
-  useEffect(() => {
-    const onKey = (e) => {
-      if (e.key === 'Escape') onClose();
-      if (e.key === 'ArrowRight') onNavigate(1);
-      if (e.key === 'ArrowLeft') onNavigate(-1);
+    // Follow the displayed frame. The timeupdate event can trail a cut by several frames.
+    let last = initialChapter;
+    let frameId;
+    const sync = time => {
+      const index = chapters.findLastIndex(chapter => chapter.start <= time);
+      if (index === last) return;
+      last = index;
+      setActiveChapter(index);
     };
-    document.documentElement.classList.add('modal-open');
-    window.addEventListener('keydown', onKey);
+    const syncTime = () => sync(video.currentTime);
+    const onFrame = (_, { mediaTime }) => {
+      sync(mediaTime);
+      frameId = video.requestVideoFrameCallback(onFrame);
+    };
+    if (video.requestVideoFrameCallback) frameId = video.requestVideoFrameCallback(onFrame);
+    else video.addEventListener('timeupdate', syncTime);
+    video.addEventListener('seeked', syncTime);
     return () => {
-      document.documentElement.classList.remove('modal-open');
-      window.removeEventListener('keydown', onKey);
+      if (frameId !== undefined) video.cancelVideoFrameCallback(frameId);
+      video.removeEventListener('timeupdate', syncTime);
+      video.removeEventListener('seeked', syncTime);
     };
-  }, [onClose, onNavigate]);
+  }, [chapters, failed, initialChapter]);
+  const playChapter = start => {
+    const video = videoRef.current;
+    video.currentTime = start;
+    video.play().catch(() => {}); // Native controls remain available if autoplay is blocked.
+  };
+  if (failed) {
+    return (
+      <div className="modal-error" role="alert">
+        <p>This film couldn’t load.</p>
+        <button onClick={() => { setActiveChapter(initialChapter); setFailed(false); }}>Try again</button>
+        <a href={project.full}>Open video file</a>
+      </div>
+    );
+  }
+  return (
+    <>
+      <video
+        ref={videoRef}
+        className="modal-video"
+        src={source}
+        poster={project.poster}
+        controls autoPlay playsInline
+        onError={() => setFailed(true)}
+      >
+        {project.captions && <track kind="subtitles" src={project.captions} srcLang="en" label="English" default />}
+      </video>
+      {chapters && (
+        <div className="reel-chapters" role="group" aria-label="Showreel chapters">
+          {chapters.map(({ start, label }, i) => (
+            <button
+              key={start}
+              type="button"
+              aria-label={`Play ${label} at ${start} ${start === 1 ? 'second' : 'seconds'}`}
+              aria-current={i === activeChapter ? 'time' : undefined}
+              onClick={() => playChapter(start)}
+            >
+              <span className="mono">{String(i + 1).padStart(2, '0')}</span>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
 
-  if (!project) return null;
-  const poster = project.localThumbnail || project.thumbnail;
+export function ProjectModal({ list, index, onClose, onNavigate }) {
+  const dialogRef = useRef(null);
+  const project = list[index];
   const many = list.length > 1;
 
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    dialog.showModal();
+    document.documentElement.classList.add('modal-open');
+    return () => {
+      dialog.close();
+      document.documentElement.classList.remove('modal-open');
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    dialogRef.current.scrollTop = 0;
+    const url = new URL(location.href);
+    if (url.searchParams.has('film')) {
+      url.searchParams.set('film', project.id);
+      history.replaceState(history.state, '', url);
+    }
+  }, [project]);
+
+  const onKey = e => {
+    // Leave seeking and volume control to the native video player.
+    if (!many || e.target.tagName === 'VIDEO' || e.altKey || e.metaKey || e.ctrlKey) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      onNavigate(e.key === 'ArrowRight' ? 1 : -1);
+    }
+  };
+
   return (
-    <div className="modal" onClick={onClose} role="dialog" aria-modal="true" aria-label={project.title || 'Project'}>
-      <div className="modal-inner" onClick={(e) => e.stopPropagation()}>
+    <dialog
+      className={`modal ${project.portrait ? 'modal--portrait' : ''}`}
+      ref={dialogRef}
+      aria-label={project.title}
+      onCancel={onClose}
+      onKeyDown={onKey}
+      onClick={e => { if (e.target === e.currentTarget) onClose(); }}
+      data-lenis-prevent=""
+    >
+      <div className="modal-inner">
         <div className="modal-bar mono">
-          <span>
-            <span className="rec-dot" /> {project.category}
-          </span>
-          <button className="modal-close" onClick={onClose} aria-label="Close" data-cursor="CLOSE">
-            <X size={20} />
-          </button>
+          <span><span className="rec-dot" /> {project.number}<span className="modal-category">/ {project.category}</span></span>
+          <FilmActions key={project.id} project={project} />
+          {many && (
+            <>
+              <button className="modal-nav" onClick={() => onNavigate(-1)} aria-label="Previous project"><ArrowLeft size={20} /></button>
+              <button className="modal-nav" onClick={() => onNavigate(1)} aria-label="Next project"><ArrowRight size={20} /></button>
+            </>
+          )}
+          <button className="modal-close" onClick={onClose} aria-label="Close video" autoFocus><X size={20} /></button>
         </div>
 
-        <div className="modal-stage">
-          {many && (
-            <button className="modal-nav prev" onClick={() => onNavigate(-1)} aria-label="Previous" data-cursor="PREV">
-              <ArrowLeft size={22} />
-            </button>
-          )}
-          {src ? (
-            <video
-              key={project.id}
-              className="modal-video"
-              src={src}
-              poster={poster}
-              controls
-              autoPlay
-              playsInline
-              onError={() => {
-                if (previewSrc && src !== previewSrc) setSrc(previewSrc);
-              }}
-            />
-          ) : (
-            <img className="modal-video" src={poster} alt={project.title} />
-          )}
-          {many && (
-            <button className="modal-nav next" onClick={() => onNavigate(1)} aria-label="Next" data-cursor="NEXT">
-              <ArrowRight size={22} />
-            </button>
-          )}
-        </div>
-
-        <div className={`modal-info ${!project.title ? 'modal-info-single' : ''}`}>
-          {project.title && (
-            <div>
-              <h3 className="modal-title">{project.title}</h3>
-            </div>
-          )}
-          <p className="modal-desc">{project.description}</p>
-        </div>
+        <Film key={project.id} project={project} />
       </div>
-    </div>
+    </dialog>
   );
 }

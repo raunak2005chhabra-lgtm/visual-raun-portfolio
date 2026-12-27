@@ -8,9 +8,20 @@ export const EXPERIENCE_ENTRIES = [
     company: "ACE STAYZ",
     role: "Video Editor, Videographer & Designer",
     period: "SEP 2026 — PRESENT",
-    description: "Producing engaging video ads, social media content, and static creatives for digital marketing & Meta Ads campaigns. Shooting and editing high-quality property videos and photos showcasing rooms, amenities, and guest experiences, alongside creating personal brand content for @buildwithaditya.x (34K+ Instagram followers).",
-    highlights: ["Meta Ads", "Property Videos", "Personal Branding"],
-    accentPhrases: ["Meta Ads campaigns", "property videos", "34K+ Instagram followers"]
+    description: "I shoot and edit property videos, photograph rooms and make ads for Facebook and Instagram.",
+    highlights: ["Meta Ads", "Property Videos", "Photography"],
+    accentPhrases: ["property videos"]
+  },
+  {
+    id: "exp-build-with-aditya",
+    start: "2026-09",
+    end: null,
+    company: "BUILD WITH ADITYA",
+    role: "Videographer & Video Editor",
+    period: "SEP 2026 — PRESENT",
+    description: "I shoot and edit videos for @buildwithaditya.x, Aditya’s Instagram page about business and Airbnb hosting. The page has 34K+ followers.",
+    highlights: ["Business", "Airbnb Hosting", "Instagram Reels"],
+    accentPhrases: ["@buildwithaditya.x", "34K+ followers"]
   },
   {
     id: "exp-apsyra",
@@ -19,9 +30,9 @@ export const EXPERIENCE_ENTRIES = [
     company: "APSYRA",
     role: "Freelance Video Editor",
     period: "APR 2026 — PRESENT",
-    description: "Editing performance-focused short-form video ads for healthcare IPs to generate qualified inbound leads. Collaborating with strategists to optimize pacing, visual hooks, motion graphics, and audience retention.",
-    highlights: ["Performance Ads", "Short-Form", "Lead Generation"],
-    accentPhrases: ["qualified inbound leads", "audience retention"]
+    description: "I edit short video ads for healthcare clients. I work with the strategy team on the opening shot, pacing and motion graphics.",
+    highlights: ["Healthcare Ads", "Editing", "Motion Graphics"],
+    accentPhrases: ["healthcare clients", "motion graphics"]
   },
   {
     id: "exp-1",
@@ -30,19 +41,19 @@ export const EXPERIENCE_ENTRIES = [
     company: "MASAALCHI",
     role: "Videographer & Video Editor Intern",
     period: "JAN 2026 — SEP 2026",
-    description: "Planned and executed video shoots, enhancing output with color grading, motion graphics, and sound design. Delivered platform-optimized content adhering to brand guidelines and strict deadlines.",
-    highlights: ["Brand Content", "Color Grading", "Sound Design"],
-    accentPhrases: ["color grading, motion graphics, and sound design"]
+    description: "I planned and shot cooking videos and product ads for Masaalchi’s spice range. I also edited the footage, graded the colour and mixed the sound.",
+    highlights: ["Food Films", "Colour Grading", "Sound Design"],
+    accentPhrases: ["cooking videos", "product ads"]
   },
   {
     id: "exp-2",
     start: "2023-07",
     end: null,
     company: "PHOTOGRAPHY & MEDIA CLUB, AKGEC",
-    shortName: "MEDIA CLUB · AKGEC",
+    shortName: "AKGEC MEDIA CLUB",
     role: "Head / Videographer & Photographer",
     period: "JUL 2023 — PRESENT",
-    description: "Directing, shooting, and editing photos, promos, and short films for major campus events and digital campaigns. Leading a team of 40+ members and conducted a hands-on video editing workshop for 100+ students.",
+    description: "I lead a team of 40+ members making short films and covering campus events. I taught a hands-on editing workshop for 100+ students.",
     highlights: ["Short Films", "Event Promos", "Creative Direction"],
     accentPhrases: ["40+ members", "100+ students"]
   }
@@ -61,3 +72,21 @@ export const CONTACT_INFO = {
   linkedinUrl: "https://www.linkedin.com/in/raunak-chhabra-64714b283/",
   resumeFile: "raunak-chhabra-resume.pdf"
 };
+
+export function briefLinks({ monthly = false, film } = {}) {
+  const subject = film ? `Project enquiry — ${film}` : monthly ? 'Monthly video retainer' : 'Video project enquiry';
+  const intro = film ? `I saw your work on ${film}.` : monthly
+    ? 'I’m looking for an editor for an ongoing series.'
+    : 'I’d like a quote for a video project.';
+  const fields = monthly
+    ? ['Brand or channel', 'Videos per month', 'Footage available', 'First delivery', 'Monthly budget (USD)']
+    : ['Brand or product', 'Video format and length', 'Footage available', 'Deadline', 'Budget (USD)'];
+  const body = `Hi Raunak,\r\n\r\n${intro}\r\n\r\n${fields.map(label => label + ' — ').join('\r\n')}\r\n`;
+  const title = encodeURIComponent(subject);
+  const draft = encodeURIComponent(body);
+  return {
+    email: `${CONTACT_INFO.mailtoUrl}?subject=${title}&body=${draft}`,
+    gmail: `${CONTACT_INFO.gmailComposeUrl}&su=${title}&body=${draft}`,
+    whatsapp: `${CONTACT_INFO.whatsappUrl.split('?')[0]}?text=${draft}`,
+  };
+}

@@ -32,23 +32,20 @@ export function useInView({ threshold = 0.2, rootMargin = '0px', once = true } =
   return [ref, inView];
 }
 
-/**
- * Same playback model as the live site:
- * - the src is assigned once, ~1000px before the card comes near the viewport
- * - muted looping video plays while visible, pauses only when scrolled away
- * - hovering never pauses it
- */
-export function useAutoplayVideo(src, { preloadMargin = '1000px', threshold = 0.35, forceLoad = false } = {}) {
+/** Preload nearby clips, play only when visible and pause behind the dialog. */
+export function useAutoplayVideo(src, { preloadMargin = '1000px', threshold = 0.35, paused = false } = {}) {
   const containerRef = useRef(null);
   const videoRef = useRef(null);
   const inViewRef = useRef(false);
-  const [loadRequested, setShouldLoad] = useState(false);
-  const [inView, setInView] = useState(false);
-  // A parent (e.g. a horizontal strip) can ask for the src early
-  const shouldLoad = loadRequested || forceLoad;
+  const [shouldLoad, setShouldLoad] = useState(false);
 
   useEffect(() => {
     const el = containerRef.current;
+    if (paused) {
+      inViewRef.current = false;
+      videoRef.current?.pause();
+      return;
+    }
     if (!el || !src) return;
 
     const preloadObserver = new IntersectionObserver(
@@ -65,9 +62,8 @@ export function useAutoplayVideo(src, { preloadMargin = '1000px', threshold = 0.
     const playbackObserver = new IntersectionObserver(
       ([entry]) => {
         const video = videoRef.current;
-        inViewRef.current = entry.isIntersecting;
-        setInView(entry.isIntersecting);
-        if (entry.isIntersecting) {
+        inViewRef.current = entry.isIntersecting && entry.intersectionRatio >= threshold;
+        if (inViewRef.current) {
           setShouldLoad(true);
           if (video) {
             activeVideo = video;
@@ -90,7 +86,7 @@ export function useAutoplayVideo(src, { preloadMargin = '1000px', threshold = 0.
       playbackObserver.disconnect();
       if (activeVideo && !activeVideo.paused) activeVideo.pause();
     };
-  }, [src, preloadMargin, threshold]);
+  }, [src, preloadMargin, threshold, paused]);
 
   // Once data arrives, start playing if the card is on screen
   const onReady = () => {
@@ -100,7 +96,7 @@ export function useAutoplayVideo(src, { preloadMargin = '1000px', threshold = 0.
     }
   };
 
-  return { containerRef, videoRef, shouldLoad, inView, onReady };
+  return { containerRef, videoRef, shouldLoad, onReady };
 }
 
 /** Progress (0 → 1) of the page scroll through an element. */
@@ -136,9 +132,4 @@ export function useScrollProgress(ref, onProgress) {
 
 export const toast = (message) => {
   window.dispatchEvent(new CustomEvent('raun:toast', { detail: message }));
-};
-
-export const openEmail = (composeUrl, mailtoUrl) => {
-  const win = window.open(composeUrl, '_blank');
-  if (!win) window.location.href = mailtoUrl;
 };

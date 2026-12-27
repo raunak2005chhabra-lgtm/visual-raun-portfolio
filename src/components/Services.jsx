@@ -1,22 +1,25 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { SERVICES } from '../data/services';
-import { Reveal, RevealTitle } from './fx';
+import { RevealTitle } from './fx';
 import { prefersReducedMotion } from '../hooks';
 
 const titleCase = (t) => t.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
 const N = SERVICES.length;
 const SLOTS = N * 2; // two laps of the services close the ring, so there is always a card on each side
 const STEP = 360 / SLOTS;
-const HOLD = 3600; // ms each card stays at the front
+const HOLD = 3600;
 
 /**
  * Endless card carousel: the services sit on a closed 3D ring that keeps
  * turning on its own, one card at a time, round and round. Clicking a side card or a tab turns it there.
  */
-export function Services() {
+export function Services({ paused }) {
   const stageRef = useRef(null);
   const ringRef = useRef(null);
   const [turn, setTurn] = useState(0); // keeps counting up, so the ring always turns the same way
+  const [hover, setHover] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const hold = paused || hover || focused;
   const [radius, setRadius] = useState(500);
   const visible = useRef(false);
 
@@ -44,7 +47,7 @@ export function Services() {
   // every change of card (automatic or clicked) restarts the countdown,
   // so a card you pick gets its full time at the front
   useEffect(() => {
-    if (prefersReducedMotion()) return;
+    if (prefersReducedMotion() || hold) return;
     let id = 0;
     const tick = () => {
       if (visible.current && !document.hidden) setTurn((t) => t + 1);
@@ -52,32 +55,22 @@ export function Services() {
     };
     id = setTimeout(tick, HOLD);
     return () => clearTimeout(id);
-  }, [turn]);
+  }, [turn, hold]);
 
-  // Scrolling (or swiping sideways) over the cards turns the ring instead of the page.
-  // The empty space around them still scrolls the page as normal.
+  // Horizontal gestures turn the ring. The page keeps vertical gestures.
   useEffect(() => {
     const ring = ringRef.current;
     const stage = stageRef.current;
     if (!ring || !stage) return;
-    // Is the pointer over the card area? Hit-testing the turning 3D cards is unreliable
-    // mid-spin, so measure the ring's own flat box instead.
-    const overCards = (e) => {
-      const st = stage.getBoundingClientRect();
-      const x = st.left + ring.offsetLeft;
-      const y = st.top + ring.offsetTop;
-      return e.clientX >= x && e.clientX <= x + ring.offsetWidth && e.clientY >= y && e.clientY <= y + ring.offsetHeight;
-    };
     let acc = 0;
     let lockUntil = 0;
     let resetId = 0;
     const onWheel = (e) => {
-      if (!overCards(e)) return; // the empty space around the cards scrolls the page
+      if (e.ctrlKey || e.metaKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
       e.preventDefault();
       e.stopPropagation(); // keep Lenis from also scrolling the page
       const now = performance.now();
-      // use whichever axis the gesture mostly moves on (mouse wheels: vertical, trackpads: either)
-      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      const delta = e.deltaX;
       clearTimeout(resetId);
       resetId = setTimeout(() => (acc = 0), 220);
       if (now < lockUntil) return; // one card per flick, so a trackpad swipe doesn't spin it wildly
@@ -132,20 +125,21 @@ export function Services() {
     <section className="services section" id="services">
       <div className="container">
         <header className="sec-head">
-          <RevealTitle className="sec-title">
-            What I can <em>do</em> for you
-          </RevealTitle>
-          <Reveal as="p" className="sec-blurb" delay={160}>
-            End-to-end — from planning the shoot to exporting the last frame.
-          </Reveal>
+          <RevealTitle className="sec-title">Services</RevealTitle>
         </header>
       </div>
 
-      <div className="svc-stage" ref={stageRef}>
+      <div
+        className="svc-stage"
+        ref={stageRef}
+        onPointerEnter={e => setHover(e.pointerType === 'mouse')}
+        onPointerLeave={() => setHover(false)}
+        onFocus={() => setFocused(true)}
+        onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false); }}
+      >
         <div
           className="svc-ring"
           ref={ringRef}
-          data-lenis-prevent
           style={{ transform: `translateZ(${-radius}px) rotateY(${-turn * STEP}deg)` }}
         >
           {Array.from({ length: SLOTS }, (_, slot) => {
@@ -154,11 +148,11 @@ export function Services() {
             return (
               <article
                 key={slot}
-                className={`svc-card svc-c${slot % N} ${away === 0 ? 'is-front' : ''}`}
+                className={`svc-card ${away === 0 ? 'is-front' : ''}`}
                 style={{
                   transform: `rotateY(${slot * STEP}deg) translateZ(${radius}px)`,
-                  opacity: away === 0 ? 1 : away === 1 ? 0.6 : 0,
-                  filter: away === 0 ? 'none' : 'brightness(0.45)',
+                  opacity: away === 0 ? 1 : away === 1 ? 0.75 : 0,
+                  filter: away === 0 ? 'none' : 'brightness(0.65)',
                   pointerEvents: away <= 1 ? 'auto' : 'none',
                 }}
                 onClick={() => away !== 0 && goToSlot(slot)}
@@ -168,18 +162,15 @@ export function Services() {
                 <div className="svc-card-media">
                   <img src={s.previewImage} alt="" loading="lazy" className="graded" />
                 </div>
-                <div className="svc-card-body">
-                  <span className="svc-card-tag mono">{s.tag}</span>
-                  <h3 className="svc-card-title">{titleCase(s.title)}</h3>
-                  <p className="svc-card-desc">{s.description}</p>
-                  <div className="svc-chips">
-                    {s.details.map((d) => (
-                      <span key={d} className="chip">
-                        {d}
-                      </span>
-                    ))}
-                  </div>
+                <div className="svc-card-tag mono">
+                  <span aria-hidden="true">{s.number}</span>
+                  {s.tag}
                 </div>
+                <h3 className="svc-card-title">{titleCase(s.title)}</h3>
+                <p className="svc-card-desc">{s.description}</p>
+                <ul className="svc-details">
+                  {s.details.map(detail => <li key={detail}>{detail}</li>)}
+                </ul>
               </article>
             );
           })}
@@ -196,7 +187,7 @@ export function Services() {
               onClick={() => goToService(i)}
             >
               <span className="mono">{s.number}</span> {titleCase(s.title)}
-              {i === active && <i className="svc-dot-bar" key={turn} />}
+              {i === active && !hold && <i className="svc-dot-bar" key={turn} style={{ animationDuration: `${HOLD}ms` }} />}
             </button>
           ))}
         </div>

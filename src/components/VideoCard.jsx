@@ -1,29 +1,54 @@
-import React, { useRef, useState } from 'react';
-import { hasFinePointer, useAutoplayVideo } from '../hooks';
+import React, { useEffect, useRef, useState } from 'react';
+import { hasFinePointer, prefersReducedMotion, useAutoplayVideo } from '../hooks';
 
-/**
- * A project tile with an always-playing muted preview loop.
- * variant: 'landscape' | 'vertical' | 'auto' (aspect read from the video itself)
- */
-export const VideoCard = React.memo(function VideoCard({ project, variant, onOpen, isDragging, preload = false, isClone = false }) {
-  const src = project.localVideo || project.videoUrl;
-  const poster = project.localThumbnail || project.thumbnail;
-  const { containerRef, videoRef, shouldLoad, inView, onReady } = useAutoplayVideo(src, { forceLoad: preload });
-  const [aspect, setAspect] = useState(null);
+export function VideoCard({ project, onOpen, paused, clone }) {
+  const cardRef = useRef(null);
   const tiltRef = useRef(null);
   const progressRef = useRef(null);
+  const entryX = useRef(0);
+  const framesRef = useRef(null);
+  const seekTimer = useRef(null);
+  const [ready, setReady] = useState(false);
+  const [scrubbing, setScrubbing] = useState(false);
+  const reduced = prefersReducedMotion();
+  const { containerRef, videoRef, shouldLoad, onReady } = useAutoplayVideo(project.preview, {
+    preloadMargin: '240px',
+    threshold: 0.1,
+    paused: paused || reduced || scrubbing,
+  });
 
-  const isAuto = variant === 'auto';
-  const isVertical = variant === 'vertical' || (isAuto && aspect && aspect.h > aspect.w);
-  const mediaStyle = isAuto && aspect ? { aspectRatio: `${aspect.w} / ${aspect.h}` } : undefined;
+  useEffect(() => () => clearTimeout(seekTimer.current), []);
 
-  const detectAspect = (w, h) => {
-    if (isAuto && w && h && !aspect) setAspect({ w, h });
+  // Show the matching tile immediately. Only seek the decoder once the pointer settles.
+  const scrub = x => {
+    const video = videoRef.current;
+    if (!ready || paused || reduced || !Number.isFinite(video.duration)) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const fraction = Math.min(1, Math.max(0, (x - rect.left) / rect.width));
+    if (!scrubbing) setScrubbing(true);
+    progressRef.current.style.setProperty('--played', fraction);
+    const frame = Math.min(47, Math.floor(fraction * 48));
+    framesRef.current.style.backgroundPosition = `${(frame % 8) * 100 / 7}% ${Math.floor(frame / 8) * 20}%`;
+    clearTimeout(seekTimer.current);
+    seekTimer.current = setTimeout(() => {
+      video.currentTime = fraction * Math.max(0, video.duration - 1 / 24);
+    }, 100);
   };
-
-  const onMove = (e) => {
+  const leave = () => {
+    tiltRef.current.style.transform = '';
+    clearTimeout(seekTimer.current);
+    setScrubbing(false);
+  };
+  const onMove = e => {
+    if (e.pointerType !== 'mouse' || !hasFinePointer() || reduced) return;
+    if (progressRef.current.hasPointerCapture(e.pointerId)) {
+      scrub(e.clientX);
+      return;
+    }
+    if (e.buttons) return;
+    // A stationary pointer can watch the loop. Moving sideways skims the clip.
+    if (scrubbing || Math.abs(e.clientX - entryX.current) > 6) scrub(e.clientX);
     const el = tiltRef.current;
-    if (!el || !hasFinePointer()) return;
     const r = el.getBoundingClientRect();
     const px = (e.clientX - r.left) / r.width - 0.5;
     const py = (e.clientY - r.top) / r.height - 0.5;
@@ -31,87 +56,71 @@ export const VideoCard = React.memo(function VideoCard({ project, variant, onOpe
     el.style.setProperty('--gx', `${(px + 0.5) * 100}%`);
     el.style.setProperty('--gy', `${(py + 0.5) * 100}%`);
   };
-  const onLeave = () => {
-    if (tiltRef.current) tiltRef.current.style.transform = '';
-  };
 
-  const onTimeUpdate = (e) => {
+  const onTimeUpdate = e => {
     const v = e.currentTarget;
-    if (progressRef.current && v.duration) {
-      progressRef.current.style.transform = `scaleX(${v.currentTime / v.duration})`;
+    if (!scrubbing && progressRef.current && v.duration) {
+      progressRef.current.style.setProperty('--played', v.currentTime / v.duration);
     }
   };
 
-  const handleClick = () => {
-    if (isDragging && isDragging()) return;
-    onOpen(project);
-  };
-
-
   return (
-    <article
-      ref={containerRef}
-      className={`vcard vcard--${isVertical ? 'vertical' : isAuto ? 'auto' : 'landscape'} ${inView ? 'is-live' : ''}`}
-      onClick={handleClick}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onOpen(project);
-        }
-      }}
-      role="button"
-      tabIndex={isClone ? -1 : 0}
-      aria-label={`Play ${project.title || project.role || 'project'} with sound`}
+    <button
+      ref={cardRef}
+      type="button"
+      className={project.portrait ? 'vcard vcard--portrait' : 'vcard'}
+      onClick={onOpen}
+      tabIndex={clone ? -1 : 0}
+      onMouseDown={clone ? e => e.preventDefault() : undefined}
+      aria-haspopup="dialog"
+      aria-label={`Play ${project.title} with sound — ${project.subtitle}`}
       data-cursor="PLAY ▶"
     >
-      <div className="vcard-tilt" ref={tiltRef} onMouseMove={onMove} onMouseLeave={onLeave}>
-        <div className="vcard-media" style={mediaStyle}>
-          <img
-            className="vcard-poster graded"
-            src={poster}
-            alt=""
-            loading="lazy"
-            draggable="false"
-            onLoad={(e) => {
-              if (!e.currentTarget.src.startsWith('data:')) {
-                detectAspect(e.currentTarget.naturalWidth, e.currentTarget.naturalHeight);
-              }
-            }}
-            onError={(e) => {
-              if (e.currentTarget.src !== project.thumbnail) e.currentTarget.src = project.thumbnail;
-            }}
+      <span
+        className={`vcard-tilt${scrubbing ? ' is-scrubbing' : ''}`}
+        ref={tiltRef}
+        onPointerEnter={e => { entryX.current = e.clientX; }}
+        onPointerMove={onMove}
+        onPointerLeave={leave}
+        onPointerCancel={leave}
+      >
+        {/* A visible caption alone shouldn't keep an offscreen video playing. */}
+        <span ref={containerRef} className="vcard-media" aria-hidden="true">
+          <img className="vcard-poster graded" src={project.poster} alt="" loading="lazy" draggable="false" />
+          <video
+            ref={videoRef}
+            className={`vcard-video graded ${ready ? 'is-loaded' : ''}`}
+            src={shouldLoad ? project.preview : undefined}
+            muted loop playsInline draggable="false"
+            onLoadedData={() => { setReady(true); onReady(); }}
+            onTimeUpdate={onTimeUpdate}
+            onError={() => setReady(false)}
           />
-          {src && (
-            <video
-              ref={videoRef}
-              className={`vcard-video graded ${shouldLoad ? 'is-loaded' : ''}`}
-              src={shouldLoad ? src : undefined}
-              poster={poster}
-              muted
-              loop
-              playsInline
-              onLoadedData={onReady}
-              onLoadedMetadata={(e) => detectAspect(e.currentTarget.videoWidth, e.currentTarget.videoHeight)}
-              onTimeUpdate={onTimeUpdate}
-              onError={(e) => {
-                e.currentTarget.style.display = 'none';
-              }}
-            />
-          )}
-          <div className="vcard-glare" />
-          <div className="vcard-progress">
-            <span ref={progressRef} />
-          </div>
-        </div>
-      </div>
-      {project.title && (
-        <div className="vcard-meta">
-          <h3>{project.title}</h3>
-          <span className="mono">
-            {project.subtitle} · {project.year}
-          </span>
-        </div>
-      )}
-    </article>
+          <span
+            ref={framesRef}
+            className="vcard-frames graded"
+            style={{ backgroundImage: scrubbing ? `url(/images/skim/${project.id}.webp)` : undefined }}
+          />
+          <span className="vcard-glare" />
+          <span
+            ref={progressRef}
+            className="vcard-progress"
+            onPointerDown={e => {
+              if (e.pointerType !== 'mouse' || e.button !== 0 || !ready || paused || reduced) return;
+              e.stopPropagation();
+              e.currentTarget.setPointerCapture(e.pointerId);
+              scrub(e.clientX);
+            }}
+            onClick={e => { if (scrubbing) e.stopPropagation(); }}
+          ><span /></span>
+        </span>
+      </span>
+      <span className="vcard-meta">
+        <span className="vcard-title">{project.title}</span>
+        {!project.portrait && (
+          <span className="mono">{project.subtitle}{project.year && ` · ${project.year}`}</span>
+        )}
+      </span>
+    </button>
   );
-});
+}
