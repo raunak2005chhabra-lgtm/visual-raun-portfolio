@@ -12,7 +12,8 @@ export function startLenis() {
   instance = new Lenis({
     autoRaf: true,
     lerp: 0.09,
-    anchors: { offset: -40 },
+    // Share the CSS scroll padding with native hash navigation.
+    anchors: true,
     allowNestedScroll: true,
     stopInertiaOnNavigate: true,
   });

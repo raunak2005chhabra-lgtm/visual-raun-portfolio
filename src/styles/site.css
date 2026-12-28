@@ -117,6 +117,8 @@ html.modal-open {
 /* Lenis does the smoothing; native smooth scrolling would fight it */
 html.lenis {
   scroll-behavior: auto;
+  --anchor-padding: 40px;
+  scroll-padding-top: var(--anchor-padding);
 }
 body {
   margin: 0;
@@ -187,7 +189,8 @@ html.has-cursor:not(.modal-open) * {
   padding: 0 var(--gutter);
 }
 .section {
-  padding: clamp(80px, 9vw, 140px) 0;
+  --section-space: clamp(80px, 9vw, 140px);
+  padding: var(--section-space) 0;
   position: relative;
 }
 /* Services runs straight into Experience: no dead air between them */
@@ -3060,12 +3063,18 @@ html:not(.display-ready) .stat-lead .stat-value {
 /* ==========================================================================
    Contact
    ========================================================================== */
+/* Keep the gap after About outside the anchor so Contact lands on the title. */
+#contact {
+  --contact-inset: calc(var(--nav-h) - 8px);
+  margin-top: calc(var(--section-space) + 26px);
+  padding-top: 0;
+  scroll-margin-top: calc(var(--contact-inset) - var(--anchor-padding, 0px));
+}
 .contact-title {
-  margin-top: 26px;
   font-family: var(--font-display);
   font-weight: 800;
   font-variation-settings: 'wdth' 80;
-  font-size: clamp(3.4rem, 12vw, 11rem);
+  font-size: clamp(3.4rem, min(12vw, 20svh), 11rem);
   line-height: 0.86;
   letter-spacing: -0.045em;
   display: grid;
@@ -3104,7 +3113,8 @@ html:not(.display-ready) .stat-lead .stat-value {
   color: var(--paper-dim);
 }
 .contact-grid {
-  margin-top: clamp(50px, 7vw, 90px);
+  /* Let the title, gap and five rows share the space below the fixed nav. */
+  margin-top: clamp(18px, 23svh - 110px, min(7vw, 90px));
   display: grid;
   grid-template-columns: auto 1fr;
   gap: clamp(40px, 7vw, 110px);
@@ -3117,7 +3127,7 @@ html:not(.display-ready) .stat-lead .stat-value {
 }
 .rec-button {
   position: relative;
-  width: clamp(220px, 22vw, 290px);
+  width: clamp(220px, min(22vw, 44svh), 290px);
   aspect-ratio: 1;
   display: grid;
   place-items: center;
@@ -3195,8 +3205,8 @@ html:not(.display-ready) .stat-lead .stat-value {
   grid-template-columns: 46px 1fr auto;
   align-items: center;
   gap: 20px;
-  padding: 22px 4px;
-  transition: padding 0.4s var(--ease), color 0.25s ease;
+  padding: clamp(6px, 5svh - 20px, 22px) 4px;
+  transition: padding-left 0.4s var(--ease), color 0.25s ease;
 }
 .channel-icon {
   display: grid;
@@ -3427,11 +3437,24 @@ html:not(.display-ready) .stat-lead .stat-value {
     top: 0;
     max-width: 480px;
   }
+  #contact {
+    --contact-inset: var(--nav-h);
+  }
   .contact-grid {
     grid-template-columns: 1fr;
+    margin-top: clamp(14px, 8svh - 36px, 50px);
+    row-gap: clamp(14px, 8svh - 36px, 40px);
   }
   .contact-rec {
     justify-items: start;
+    gap: clamp(10px, 4svh - 12px, 22px);
+  }
+  .rec-button {
+    /* Reserve more height for the larger heading on tablets. */
+    width: clamp(120px, 35svh - max(60px, 14vw), 220px);
+  }
+  .channel {
+    padding-block: clamp(4px, 5svh - 32px, 22px);
   }
   .svc-dot {
     font-size: 0;
@@ -3551,6 +3574,7 @@ html:not(.display-ready) .stat-lead .stat-value {
   .channel {
     grid-template-columns: 40px 1fr auto;
     gap: 14px;
+    padding-block: clamp(4px, 5svh - 27px, 22px);
   }
   .channel-icon {
     width: 40px;
@@ -3558,12 +3582,6 @@ html:not(.display-ready) .stat-lead .stat-value {
   }
   .copy-btn {
     right: 44px;
-    top: auto;
-    bottom: 18px;
-    transform: none;
-  }
-  .copy-btn:hover {
-    transform: scale(1.1);
   }
   .toolboard {
     height: 230px;
@@ -3572,7 +3590,7 @@ html:not(.display-ready) .stat-lead .stat-value {
 }
 
 /* Leave room for the email copy button on narrow phones. */
-@media (max-width: 389px) {
+@media (max-width: 413px) {
   .channels li:first-child .channel {
     padding-right: 48px;
     grid-template-columns: 40px minmax(0, 1fr);
